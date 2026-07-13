@@ -11,14 +11,15 @@ return new class extends Migration
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->foreignId('employee_id')->nullable()->constrained()->nullOnDelete();
             $table->foreignId('shift_id')->nullable()->constrained()->nullOnDelete();
-            $table->date('date')->nullable();
+            $table->date('date');
             $table->datetime('check_in')->nullable();
             $table->datetime('check_out')->nullable();
             $table->string('status')->default('hadir');
             $table->boolean('is_late')->default(false);
             $table->integer('late_duration')->default(0);
-            $table->integer('work_duration')->default(0);
+            $table->integer('work_duration')->nullable();
             $table->text('notes')->nullable();
+            $table->string('photo')->nullable();
             $table->timestamps();
         });
     }

@@ -10,3 +10,19 @@ src/node_modules/
 # Environment files
 .env
 src/.env
+
+# Laravel storage
+src/storage/*.key
+src/storage/framework/cache/*
+src/storage/framework/sessions/*
+src/storage/framework/views/*
+src/storage/logs/*
+
+# Generated files
+src/public/storage
+src/public/build/
+
+# Logs
+*.log
+
+

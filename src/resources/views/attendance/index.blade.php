@@ -82,10 +82,16 @@
         Riwayat Absensi
     </a>
 
-    <a href="{{ route('employees.index') }}"
-       class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-gray-300 glass-hover">
-        Employees
-    </a>
+    @if(auth()->user()->hasRole('super_admin'))
+
+<a href="{{ route('employees.index') }}"
+class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-gray-300 glass-hover">
+
+Employees
+
+</a>
+
+@endif
 
 </nav>
 
@@ -652,15 +658,28 @@
                         {{-- Button --}}
                         @if(!$attendance)
                             @if($shift->can_attend)
-                                <form method="POST" action="{{ route('check.in') }}">
+                               <form method="POST"
+                                    action="{{ route('check.in') }}"
+                                    enctype="multipart/form-data">
+
                                     @csrf
-                                    <input type="hidden" name="shift_id" value="{{ $shift->id }}">
+
+                                    <input type="hidden"
+                                        name="shift_id"
+                                        value="{{ $shift->id }}">
+
+                                    <input
+                                        type="file"
+                                        name="photo"
+                                        accept="image/*"
+                                        capture="user"
+                                        required
+                                        class="mb-3 block w-full rounded-lg border border-gray-600 bg-gray-800 p-2 text-sm text-white">
+
                                     <button class="btn-checkin text-white text-sm font-medium px-5 py-2.5 rounded-xl flex items-center gap-2">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/>
-                                        </svg>
                                         Check In
                                     </button>
+
                                 </form>
                             @else
                                 <button disabled class="text-gray-500 text-sm font-medium px-5 py-2.5 rounded-xl cursor-not-allowed" style="background: rgba(107,114,128,0.15); border: 1px solid rgba(107,114,128,0.2);">
@@ -668,15 +687,27 @@
                                 </button>
                             @endif
                         @elseif($attendance && !$attendance->check_out)
-                            <form method="POST" action="{{ route('check.out') }}">
+                           <form method="POST"
+                                action="{{ route('check.out') }}"
+                                enctype="multipart/form-data">
+
                                 @csrf
-                                <input type="hidden" name="shift_id" value="{{ $shift->id }}">
-                                <button class="btn-checkout text-white text-sm font-medium px-5 py-2.5 rounded-xl flex items-center gap-2">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
-                                    </svg>
+
+                                <input type="hidden"
+                                    name="shift_id"
+                                    value="{{ $shift->id }}">
+
+                                <input
+                                    type="file"
+                                    name="photo"
+                                    accept="image/*"
+                                    capture="user"
+                                    class="mb-3 block w-full rounded-lg border border-gray-600 bg-gray-800 p-2 text-sm text-white">
+
+                                <button class="btn-checkout text-white text-sm font-medium px-5 py-2.5 rounded-xl">
                                     Check Out
                                 </button>
+
                             </form>
                         @else
                             <div class="flex items-center gap-2 text-green-400 text-sm font-medium">

@@ -14,25 +14,25 @@ class EmployeePolicy
      * Determine whether the user can view any models.
      */
     public function viewAny(User $user): bool
-    {
-        return $user->can('view_any_employee');
-    }
+        {
+            return true;
+        }
 
     /**
      * Determine whether the user can view the model.
      */
     public function view(User $user, Employee $employee): bool
-    {
-        return $user->can('view_employee');
-    }
+{
+    return true;
+}
 
     /**
      * Determine whether the user can create models.
      */
     public function create(User $user): bool
-    {
-        return $user->can('create_employee');
-    }
+{
+    return true;
+}
 
     /**
      * Determine whether the user can update the model.

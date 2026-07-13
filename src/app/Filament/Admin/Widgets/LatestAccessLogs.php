@@ -13,7 +13,7 @@ use Spatie\Activitylog\Models\Activity;
 class LatestAccessLogs extends BaseWidget
 {
     use HasWidgetShield;
-    protected static ?int $sort = 100;
+    protected static ?int $sort = 4;
 
     protected int|string|array $columnSpan = 9;
 
@@ -48,7 +48,7 @@ class LatestAccessLogs extends BaseWidget
     {
         return $table
             ->query(
-                Activity::query()->latest()->take(5)
+                Activity::query()->latest()->take(10)
             )
             ->columns([
                 Tables\Columns\TextColumn::make('log_name')

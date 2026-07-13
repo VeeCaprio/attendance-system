@@ -169,50 +169,51 @@ public static function canDelete($record): bool
             ])
             ->actions([
                 Tables\Actions\Action::make('approve')
-                    ->label('Approve')
-                    ->color('success')
-                    ->icon('heroicon-o-check-circle')
-                    ->visible(fn ($record) => $record->status === 'pending')
-                    ->action(function ($record) {
-                        $record->update([
-                            'status' => 'approved',
-                        ]);
+                ->label('Approve')
+                ->color('success')
+                ->icon('heroicon-o-check-circle')
+                ->visible(fn ($record) => $record->status === 'pending')
+                ->action(function ($record) {
 
-                        Attendance::updateOrCreate(
-                            [
-                                'employee_id' => $record->employee_id,
-                                'created_at' => $record->date,
-                            ],
-                            [
-                                'user_id' => $record->user_id,
-                                'shift_id' => $record->employee?->shift_id,
-                                'check_in' => null,
-                                'check_out' => null,
-                                'status' => $record->type,
-                                'is_late' => false,
-                                'late_duration' => 0,
-                                'work_duration' => 0,
-                                'notes' => $record->reason,
-                            ]
-                        );
-                    }),
+                    $record->update([
+                        'status' => 'approved',
+                    ]);
+
+                    Attendance::updateOrCreate(
+                        [
+                            'employee_id' => $record->employee_id,
+                            'check_in' => $record->date,
+                        ],
+                        [
+                            'user_id' => $record->user_id,
+                            'shift_id' => $record->employee?->shift_id,
+                            'check_out' => null,
+                            'status' => $record->type,
+                            'is_late' => false,
+                            'late_duration' => 0,
+                            'work_duration' => 0,
+                            'notes' => $record->reason,
+                        ]
+                    );
+                }),
 
                 Tables\Actions\Action::make('reject')
-                    ->label('Reject')
-                    ->color('danger')
-                    ->icon('heroicon-o-x-circle')
-                    ->visible(fn ($record) => $record->status === 'pending')
-                    ->action(function ($record) {
-                        $record->update([
-                            'status' => 'rejected',
-                        ]);
+                ->label('Reject')
+                ->color('danger')
+                ->icon('heroicon-o-x-circle')
+                ->visible(fn ($record) => $record->status === 'pending')
+                ->action(function ($record) {
 
-                        Attendance::query()
-                            ->where('employee_id', $record->employee_id)
-                            ->whereDate('created_at', $record->date)
-                            ->where('status', $record->type)
-                            ->delete();
-                    }),
+                    $record->update([
+                        'status' => 'rejected',
+                    ]);
+
+                    Attendance::query()
+                        ->where('employee_id', $record->employee_id)
+                        ->whereDate('check_in', $record->date)
+                        ->where('status', $record->type)
+                        ->delete();
+                }),
 
                 Tables\Actions\EditAction::make(),
                 Tables\Actions\DeleteAction::make(),

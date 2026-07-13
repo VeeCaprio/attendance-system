@@ -6,10 +6,22 @@ use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\UserLeaveRequestController;
 use App\Http\Controllers\UserPermissionRequestController;
+use App\Http\Controllers\AttendancePdfController;
+use App\Http\Controllers\AttendanceReportController;
+
+
+Route::get(
+    '/attendance/report/pdf',
+    [AttendanceReportController::class,'pdf']
+)
+->name('attendance.report.pdf');
 
 Route::get('/', function () {
     return auth()->check() ? redirect('/absen') : redirect('/login');
 });
+Route::get('/attendance/pdf', [AttendancePdfController::class, 'index'])
+    ->middleware('auth')
+    ->name('attendance.pdf');
 
 Route::middleware('auth')->group(function () {
     Route::get('/absen', [AttendanceController::class, 'index'])->name('absen');
@@ -46,30 +58,7 @@ Route::get('/', function () {
     return auth()->check() ? redirect('/absen') : redirect('/login');
 });
 
-/*
-|--------------------------------------------------------------------------
-| Authenticated Routes
-|--------------------------------------------------------------------------
-*/
-Route::middleware('auth')->group(function () {
 
-    // ✅ Dashboard Absensi
-    Route::get('/absen', [AttendanceController::class, 'index'])->name('absen');
 
-    // ✅ Check In & Out
-    Route::post('/check-in', [AttendanceController::class, 'checkIn'])->name('check.in');
-    Route::post('/check-out', [AttendanceController::class, 'checkOut'])->name('check.out');
-
-    // ✅ History
-    Route::get('/history', [AttendanceController::class, 'history'])->name('attendance.history');
-
-    // ✅ Employees
-    Route::get('/employees', [EmployeeController::class, 'index'])->name('employees.index');
-
-    // ✅ Profile
-    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
-});
 
 require __DIR__.'/auth.php';

@@ -14,23 +14,52 @@ class AdminStatsOverview extends StatsOverviewWidget
     protected function getStats(): array
     {
         return [
-            Stat::make('Total Pegawai', Employee::count())
+
+            Stat::make(
+                'Total Pegawai',
+                Employee::count()
+            )
                 ->description('Pegawai terdaftar')
+                ->descriptionIcon('heroicon-m-users')
                 ->icon('heroicon-o-users'),
 
-            Stat::make('Hadir Hari Ini', Attendance::whereDate('created_at', today())->count())
-                ->description('Absensi hari ini')
-                ->icon('heroicon-o-calendar-days'),
 
-            Stat::make('Cuti Pending', LeaveRequest::where('status', 'pending')->count())
-                ->description('Menunggu approval')
-                ->color('warning')
-                ->icon('heroicon-o-briefcase'),
+            Stat::make(
+                'Hadir Hari Ini',
+                Attendance::whereDate('created_at', today())
+                    ->whereIn('status', [
+                        'hadir',
+                        'terlambat',
+                    ])
+                    ->count()
+            )
+                ->description('Pegawai melakukan absensi')
+                ->descriptionIcon('heroicon-m-calendar-days')
+                ->icon('heroicon-o-calendar-days')
+                ->color('success'),
 
-            Stat::make('Izin/Sakit Pending', PermissionRequest::where('status', 'pending')->count())
-                ->description('Menunggu approval')
-                ->color('warning')
-                ->icon('heroicon-o-heart'),
+
+            Stat::make(
+                'Cuti Pending',
+                LeaveRequest::where('status', 'pending')
+                    ->count()
+            )
+                ->description('Menunggu approval admin')
+                ->descriptionIcon('heroicon-m-clock')
+                ->icon('heroicon-o-briefcase')
+                ->color('warning'),
+
+
+            Stat::make(
+                'Izin/Sakit Pending',
+                PermissionRequest::where('status', 'pending')
+                    ->count()
+            )
+                ->description('Menunggu approval admin')
+                ->descriptionIcon('heroicon-m-clock')
+                ->icon('heroicon-o-heart')
+                ->color('danger'),
+
         ];
     }
 }

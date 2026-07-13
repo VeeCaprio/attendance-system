@@ -14,9 +14,6 @@ class AttendanceChart extends ChartWidget
 
     protected int|string|array $columnSpan = 'full';
 
-    
-
-    
 
     protected function getData(): array
     {
@@ -24,43 +21,60 @@ class AttendanceChart extends ChartWidget
         $hadir = [];
         $telat = [];
 
+
         for ($i = 6; $i >= 0; $i--) {
+
             $date = Carbon::now()->subDays($i);
+
 
             $labels[] = $date->format('d M');
 
+
+            // Hadir tepat waktu
             $hadir[] = Attendance::query()
                 ->whereDate('created_at', $date)
-                ->where('is_late', false)
+                ->where('status', 'hadir')
                 ->count();
 
+
+            // Terlambat
             $telat[] = Attendance::query()
                 ->whereDate('created_at', $date)
-                ->where('is_late', true)
+                ->where('status', 'terlambat')
                 ->count();
+
         }
 
+
         return [
+
             'datasets' => [
+
                 [
-                    'label' => 'Tepat Waktu',
+                    'label' => 'Hadir Tepat Waktu',
                     'data' => $hadir,
                     'fill' => true,
                     'tension' => 0.4,
                 ],
+
                 [
                     'label' => 'Terlambat',
                     'data' => $telat,
                     'fill' => true,
                     'tension' => 0.4,
                 ],
+
             ],
+
+
             'labels' => $labels,
+
         ];
     }
+
 
     protected function getType(): string
     {
         return 'line';
     }
-}
+}       

@@ -4,22 +4,26 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Spatie\Activitylog\Traits\LogsActivity;
+use Spatie\Activitylog\LogOptions;
 
 class Attendance extends Model
 {
-   protected $fillable = [
-    'user_id',
-    'employee_id',
-    'shift_id',
-    'check_in',
-    'check_out',
-    'status',
-    'is_late',
-    'late_duration',
-    'work_duration',
-    'notes',
-    'photo',
-];
+    use LogsActivity;
+
+    protected $fillable = [
+        'user_id',
+        'employee_id',
+        'shift_id',
+        'check_in',
+        'check_out',
+        'status',
+        'is_late',
+        'late_duration',
+        'work_duration',
+        'notes',
+        'photo',
+    ];
 
     protected $casts = [
         'date' => 'date',
@@ -28,18 +32,42 @@ class Attendance extends Model
         'is_late' => 'boolean',
     ];
 
-    // 🔗 RELASI KE EMPLOYEE
+
+    /**
+     * Activity Log Configuration
+     */
+    public function getActivitylogOptions(): LogOptions
+{
+    return LogOptions::defaults()
+        ->logOnly([
+            'status',
+            'check_in',
+            'check_out',
+            'is_late',
+            'late_duration',
+            'work_duration',
+        ])
+        ->logOnlyDirty()
+        ->dontSubmitEmptyLogs();
+}
+
+
+    // Relasi ke Employee
     public function employee(): BelongsTo
     {
         return $this->belongsTo(Employee::class);
     }
 
-    // 🔥 RELASI KE SHIFT (WAJIB UNTUK HISTORY)
+
+    // Relasi ke Shift
     public function shift(): BelongsTo
     {
         return $this->belongsTo(Shift::class);
     }
-        public function user(): BelongsTo
+
+
+    // Relasi ke User
+    public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
