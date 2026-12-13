@@ -28,7 +28,21 @@ flutter build apk --release --flavor admin \
 cp build/app/outputs/flutter-apk/app-admin-release.apk \
   "$DIST_DIR/app-admin-release.apk"
 
+# Catat alamat API yang tertanam di APK untuk pengecekan IP.
+printf '%s\n' "$API_URL" > "$DIST_DIR/api_base_url.txt"
+
+# Salin APK agar bisa diunduh HP lewat panel web (port 80).
+PUBLIC_DIR="$MOBILE_DIR/../src/public/downloads"
+mkdir -p "$PUBLIC_DIR"
+cp "$DIST_DIR/app-employee-release.apk" "$PUBLIC_DIR/"
+cp "$DIST_DIR/app-admin-release.apk" "$PUBLIC_DIR/"
+
 echo
 echo "APK siap dipasang:"
 echo "  $DIST_DIR/app-employee-release.apk"
 echo "  $DIST_DIR/app-admin-release.apk"
+echo
+echo "Tautan unduhan dari HP:"
+echo "  http://IP-KOMPUTER:8000  -> API"
+echo "  http://IP-KOMPUTER/downloads/app-employee-release.apk"
+echo "  http://IP-KOMPUTER/downloads/app-admin-release.apk"

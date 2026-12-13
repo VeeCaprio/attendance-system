@@ -131,6 +131,35 @@ antar-perangkat.
 - Jika ganti IP komputer atau jaringan, build ulang APK dengan alamat baru.
   Alamat API tidak lagi di-hardcode di source code.
 
+### Menjalankan server setelah laptop menyala
+
+Aplikasi di HP tetap bisa dibuka tanpa Flutter, tetapi **server API harus
+berjalan** di laptop agar login dan data absensi bisa dipakai.
+
+Cara cepat:
+
+1. Nyalakan laptop dan sambungkan ke Wi-Fi yang sama dengan HP.
+2. Klik dua kali **Start Server Absensi** di Desktop.
+3. Tunggu sampai muncul teks `Server SIAP dipakai.` beserta alamat IP.
+
+Skrip tersebut menyalakan Docker, menjalankan container API/database/web, dan
+mengecek kesehatan API. Alternatif lewat terminal:
+
+```bash
+cd /root/perkuliahan/attendance-system
+tool/start_server.sh
+```
+
+Jika IP komputer berubah, skrip menampilkan peringatan. Build ulang APK:
+
+```bash
+cd mobile
+./tool/build_release.sh http://IP-BARU:8000
+```
+
+Container memakai `restart: unless-stopped`, sehingga otomatis hidup lagi saat
+Docker berjalan. Jangan biarkan laptop sleep saat aplikasi sedang dipakai.
+
 ## 2. Akun demo
 
 | Role | Email | Password |
@@ -163,6 +192,17 @@ Script akan menghasilkan APK di folder `mobile/dist/`:
 
 - `dist/app-employee-release.apk`
 - `dist/app-admin-release.apk`
+
+Script juga menyalin APK ke `src/public/downloads/` agar bisa diunduh
+langsung dari HP:
+
+```text
+http://IP-KOMPUTER/downloads/app-employee-release.apk
+http://IP-KOMPUTER/downloads/app-admin-release.apk
+```
+
+Alamat API yang tertanam dicatat di `mobile/dist/api_base_url.txt` dan dipakai
+oleh `tool/start_server.sh` untuk mendeteksi perubahan IP.
 
 Build manual tanpa script juga bisa:
 
