@@ -6,7 +6,9 @@ from .models import (
     Announcement,
     Attendance,
     Employee,
+    Holiday,
     LeaveRequest,
+    OfficeSetting,
     PermissionRequest,
     Shift,
     User,
@@ -88,6 +90,46 @@ def shift_payload(shift: Shift | None) -> dict | None:
     }
 
 
+def _number(value) -> float | None:
+    return float(value) if value is not None else None
+
+
+def office_payload(office: OfficeSetting | None) -> dict:
+    if office is None:
+        return {
+            "configured": False,
+            "name": "Kantor Pusat",
+            "address": None,
+            "latitude": None,
+            "longitude": None,
+            "radius_meters": 100,
+            "max_accuracy_meters": 100,
+            "enforce_geofence": False,
+        }
+    return {
+        "configured": office.latitude is not None and office.longitude is not None,
+        "name": office.name,
+        "address": office.address,
+        "latitude": _number(office.latitude),
+        "longitude": _number(office.longitude),
+        "radius_meters": office.radius_meters or 0,
+        "max_accuracy_meters": office.max_accuracy_meters or 0,
+        "enforce_geofence": bool(office.enforce_geofence),
+        "updated_at": iso_utc(office.updated_at),
+    }
+
+
+def holiday_payload(holiday: Holiday) -> dict:
+    return {
+        "id": holiday.id,
+        "name": holiday.name,
+        "date": date_str(holiday.date),
+        "description": holiday.description,
+        "created_at": iso_utc(holiday.created_at),
+        "updated_at": iso_utc(holiday.updated_at),
+    }
+
+
 def attendance_payload(attendance: Attendance, include_shift: bool = True) -> dict:
     payload = {
         "id": attendance.id,
@@ -102,6 +144,17 @@ def attendance_payload(attendance: Attendance, include_shift: bool = True) -> di
         "work_duration": attendance.work_duration,
         "notes": attendance.notes,
         "photo": attendance.photo,
+        "check_out_photo": attendance.check_out_photo,
+        "check_in_latitude": _number(attendance.check_in_latitude),
+        "check_in_longitude": _number(attendance.check_in_longitude),
+        "check_in_accuracy": _number(attendance.check_in_accuracy),
+        "check_in_distance": _number(attendance.check_in_distance),
+        "check_in_mocked": bool(attendance.check_in_mocked),
+        "check_out_latitude": _number(attendance.check_out_latitude),
+        "check_out_longitude": _number(attendance.check_out_longitude),
+        "check_out_accuracy": _number(attendance.check_out_accuracy),
+        "check_out_distance": _number(attendance.check_out_distance),
+        "check_out_mocked": bool(attendance.check_out_mocked),
         "created_at": iso_utc(attendance.created_at),
         "updated_at": iso_utc(attendance.updated_at),
         "date": attendance.check_in.date().isoformat() if attendance.check_in else None,

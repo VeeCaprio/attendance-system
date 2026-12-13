@@ -3,6 +3,7 @@ import 'package:attendance_mobile/core/network/api_exception.dart';
 import 'package:attendance_mobile/data/models/admin_summary_model.dart';
 import 'package:attendance_mobile/data/models/attendance_model.dart';
 import 'package:attendance_mobile/data/models/leave_request_model.dart';
+import 'package:attendance_mobile/data/models/monthly_recap_model.dart';
 import 'package:attendance_mobile/data/models/permission_request_model.dart';
 import 'package:attendance_mobile/data/repositories/admin_repository.dart';
 
@@ -11,15 +12,18 @@ class AdminProvider extends ChangeNotifier {
   final AdminRepository _repository = AdminRepository();
 
   AdminSummary _summary = AdminSummary.empty;
+  MonthlyRecap _recap = MonthlyRecap.empty;
   List<AttendanceModel> _attendances = [];
   List<LeaveRequestModel> _leaveRequests = [];
   List<PermissionRequestModel> _permissionRequests = [];
 
   bool _isLoadingSummary = false;
+  bool _isLoadingRecap = false;
   bool _isLoadingAttendances = false;
   bool _isLoadingLeave = false;
   bool _isLoadingPermission = false;
   String? _summaryError;
+  String? _recapError;
   String? _attendancesError;
   String? _leaveError;
   String? _permissionError;
@@ -29,15 +33,18 @@ class AdminProvider extends ChangeNotifier {
   String _permissionFilter = 'pending';
 
   AdminSummary get summary => _summary;
+  MonthlyRecap get recap => _recap;
   List<AttendanceModel> get attendances => _attendances;
   List<LeaveRequestModel> get leaveRequests => _leaveRequests;
   List<PermissionRequestModel> get permissionRequests => _permissionRequests;
 
   bool get isLoadingSummary => _isLoadingSummary;
+  bool get isLoadingRecap => _isLoadingRecap;
   bool get isLoadingAttendances => _isLoadingAttendances;
   bool get isLoadingLeave => _isLoadingLeave;
   bool get isLoadingPermission => _isLoadingPermission;
   String? get summaryError => _summaryError;
+  String? get recapError => _recapError;
   String? get attendancesError => _attendancesError;
   String? get leaveError => _leaveError;
   String? get permissionError => _permissionError;
@@ -65,8 +72,7 @@ class AdminProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> loadAttendances({String? date}) async {
-    _isLoadingAttendances = true;
+  Future<void> loadAttendances({String? date}) async {    _isLoadingAttendances = true;
     _attendancesError = null;
     notifyListeners();
 
@@ -78,6 +84,21 @@ class AdminProvider extends ChangeNotifier {
       _attendancesError = _messageOf(e);
     } finally {
       _isLoadingAttendances = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> loadRecap({required int month, required int year}) async {
+    _isLoadingRecap = true;
+    _recapError = null;
+    notifyListeners();
+
+    try {
+      _recap = await _repository.getMonthlyRecap(month: month, year: year);
+    } catch (e) {
+      _recapError = _messageOf(e);
+    } finally {
+      _isLoadingRecap = false;
       notifyListeners();
     }
   }

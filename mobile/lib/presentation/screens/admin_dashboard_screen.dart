@@ -318,6 +318,14 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                                   .pushNamed(AppRoutes.adminAttendance),
                             ),
                             QuickActionTile(
+                              icon: Icons.insights_rounded,
+                              label: 'Rekap Bulanan',
+                              subtitle: 'Statistik & alpha',
+                              color: const Color(0xFF0F766E),
+                              onTap: () => Navigator.of(context)
+                                  .pushNamed(AppRoutes.adminRecap),
+                            ),
+                            QuickActionTile(
                               icon: Icons.fact_check_outlined,
                               label: 'Persetujuan',
                               subtitle: 'Cuti & izin',

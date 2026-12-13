@@ -15,6 +15,17 @@ class AttendanceModel {
   final int? workDuration;
   final String? notes;
   final String? photo;
+  final String? checkOutPhoto;
+  final double? checkInLatitude;
+  final double? checkInLongitude;
+  final double? checkInAccuracy;
+  final double? checkInDistance;
+  final bool checkInMocked;
+  final double? checkOutLatitude;
+  final double? checkOutLongitude;
+  final double? checkOutAccuracy;
+  final double? checkOutDistance;
+  final bool checkOutMocked;
   final String? employeeName;
   final String? employeeDivision;
   final String? createdAt;
@@ -35,6 +46,17 @@ class AttendanceModel {
     this.workDuration,
     this.notes,
     this.photo,
+    this.checkOutPhoto,
+    this.checkInLatitude,
+    this.checkInLongitude,
+    this.checkInAccuracy,
+    this.checkInDistance,
+    this.checkInMocked = false,
+    this.checkOutLatitude,
+    this.checkOutLongitude,
+    this.checkOutAccuracy,
+    this.checkOutDistance,
+    this.checkOutMocked = false,
     this.employeeName,
     this.employeeDivision,
     this.createdAt,
@@ -64,6 +86,17 @@ class AttendanceModel {
       workDuration: json['work_duration'],
       notes: json['notes'],
       photo: json['photo'],
+      checkOutPhoto: json['check_out_photo'],
+      checkInLatitude: (json['check_in_latitude'] as num?)?.toDouble(),
+      checkInLongitude: (json['check_in_longitude'] as num?)?.toDouble(),
+      checkInAccuracy: (json['check_in_accuracy'] as num?)?.toDouble(),
+      checkInDistance: (json['check_in_distance'] as num?)?.toDouble(),
+      checkInMocked: json['check_in_mocked'] == true,
+      checkOutLatitude: (json['check_out_latitude'] as num?)?.toDouble(),
+      checkOutLongitude: (json['check_out_longitude'] as num?)?.toDouble(),
+      checkOutAccuracy: (json['check_out_accuracy'] as num?)?.toDouble(),
+      checkOutDistance: (json['check_out_distance'] as num?)?.toDouble(),
+      checkOutMocked: json['check_out_mocked'] == true,
       employeeName: employee is Map ? employee['name'] : null,
       employeeDivision: employee is Map ? employee['division'] : null,
       createdAt: json['created_at'],
@@ -74,6 +107,24 @@ class AttendanceModel {
   /// Rentang jam shift siap tampil, misalnya `08:00 - 16:00`,
   /// atau `21:00 - 05:00 (+1 hari)` untuk shift malam.
   String get shiftRangeLabel => shift?.displayRange ?? '-';
+
+  bool get hasLocationEvidence =>
+      checkInLatitude != null ||
+      checkInLongitude != null ||
+      checkOutLatitude != null ||
+      checkOutLongitude != null;
+
+  String get checkInLocationLabel {
+    if (checkInLatitude == null || checkInLongitude == null) return '-';
+    return '${checkInLatitude!.toStringAsFixed(6)}, '
+        '${checkInLongitude!.toStringAsFixed(6)}';
+  }
+
+  String get checkOutLocationLabel {
+    if (checkOutLatitude == null || checkOutLongitude == null) return '-';
+    return '${checkOutLatitude!.toStringAsFixed(6)}, '
+        '${checkOutLongitude!.toStringAsFixed(6)}';
+  }
 
   Map<String, dynamic> toJson() {
     return {
@@ -89,6 +140,17 @@ class AttendanceModel {
       'work_duration': workDuration,
       'notes': notes,
       'photo': photo,
+      'check_out_photo': checkOutPhoto,
+      'check_in_latitude': checkInLatitude,
+      'check_in_longitude': checkInLongitude,
+      'check_in_accuracy': checkInAccuracy,
+      'check_in_distance': checkInDistance,
+      'check_in_mocked': checkInMocked,
+      'check_out_latitude': checkOutLatitude,
+      'check_out_longitude': checkOutLongitude,
+      'check_out_accuracy': checkOutAccuracy,
+      'check_out_distance': checkOutDistance,
+      'check_out_mocked': checkOutMocked,
       'employee_name': employeeName,
       'employee_division': employeeDivision,
     };

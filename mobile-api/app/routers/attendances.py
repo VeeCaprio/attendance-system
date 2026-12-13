@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session, selectinload
 from ..config import STORAGE_DIR
 from ..database import get_session
 from ..models import Attendance, Employee, Shift
+from ..office import validate_location
 from ..security import ApiError, get_auth
 from ..serializers import (
     attendance_payload,
@@ -21,6 +22,7 @@ from ..serializers import (
 router = APIRouter(prefix="/attendances", tags=["Attendances"])
 
 ALLOWED_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp"}
+MAX_PHOTO_BYTES = 8 * 1024 * 1024
 
 # Absensi yang belum check-out dianggap aktif maksimal 16 jam.
 # Shift terpanjang adalah 8 jam, sehingga absensi lama yang terlupakan
@@ -41,10 +43,14 @@ async def _store_photo(photo: UploadFile | None) -> str | None:
     extension = Path(photo.filename or "photo.jpg").suffix.lower()
     if extension not in ALLOWED_EXTENSIONS:
         extension = ".jpg"
+    content = await photo.read()
+    if not content:
+        raise ApiError(422, "Foto absensi kosong. Ambil ulang foto.")
+    if len(content) > MAX_PHOTO_BYTES:
+        raise ApiError(422, "Ukuran foto terlalu besar. Maksimal 8 MB.")
     filename = f"{secrets.token_hex(20)}{extension}"
     directory = Path(STORAGE_DIR) / "attendances"
     directory.mkdir(parents=True, exist_ok=True)
-    content = await photo.read()
     (directory / filename).write_bytes(content)
     return f"attendances/{filename}"
 
@@ -143,6 +149,8 @@ async def check_in(
     status: str | None = Form(None),
     latitude: float | None = Form(None),
     longitude: float | None = Form(None),
+    accuracy: float | None = Form(None),
+    is_mocked: bool = Form(False),
     notes: str | None = Form(None),
     shift_id: int | None = Form(None),
     check_in: str | None = Form(None),
@@ -175,6 +183,15 @@ async def check_in(
                 "is_late": bool(existing.is_late),
             },
         )
+
+    location = validate_location(
+        session,
+        latitude=latitude,
+        longitude=longitude,
+        accuracy=accuracy,
+        is_mocked=is_mocked,
+        label="Check-in",
+    )
 
     shift = employee.shift
     if shift_id is not None:
@@ -209,6 +226,11 @@ async def check_in(
         work_duration=None,
         notes=notes,
         photo=photo_path,
+        check_in_latitude=location["latitude"],
+        check_in_longitude=location["longitude"],
+        check_in_accuracy=location["accuracy"],
+        check_in_distance=location["distance"],
+        check_in_mocked=location["mocked"],
         created_at=now,
         updated_at=now,
     )
@@ -228,6 +250,8 @@ async def check_out(
     status: str | None = Form(None),
     latitude: float | None = Form(None),
     longitude: float | None = Form(None),
+    accuracy: float | None = Form(None),
+    is_mocked: bool = Form(False),
     notes: str | None = Form(None),
     check_out: str | None = Form(None),
     photo: UploadFile | None = File(None),
@@ -242,20 +266,32 @@ async def check_out(
             raise ApiError(409, "Anda sudah check-out hari ini.")
         raise ApiError(400, "Anda belum check-in hari ini.")
 
+    location = validate_location(
+        session,
+        latitude=latitude,
+        longitude=longitude,
+        accuracy=accuracy,
+        is_mocked=is_mocked,
+        label="Check-out",
+    )
+
     now = now_local()
     work_duration = (
         max(int((now - attendance.check_in).total_seconds() // 60), 0)
         if attendance.check_in
         else None
     )
-    photo_path = attendance.photo
     uploaded = await _store_photo(photo)
     if uploaded:
-        photo_path = uploaded
+        attendance.check_out_photo = uploaded
 
     attendance.check_out = now
     attendance.work_duration = work_duration
-    attendance.photo = photo_path
+    attendance.check_out_latitude = location["latitude"]
+    attendance.check_out_longitude = location["longitude"]
+    attendance.check_out_accuracy = location["accuracy"]
+    attendance.check_out_distance = location["distance"]
+    attendance.check_out_mocked = location["mocked"]
     attendance.updated_at = now
     session.commit()
     session.refresh(attendance)

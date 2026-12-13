@@ -32,6 +32,30 @@ echo "[1/3] Docker aktif."
 echo "[2/3] Menyalakan API, database, dan panel web..."
 docker compose up -d >/dev/null
 
+# Pastikan aset tampilan panel web tersedia. Folder public/build tidak ikut
+# disimpan di Git, sehingga perlu dibangun sekali setelah clone/update.
+if [ ! -f src/public/build/manifest.json ]; then
+  echo "[2/3] Membangun aset panel web..."
+  if command -v npm >/dev/null 2>&1; then
+    if (
+      cd src
+      if [ -f package-lock.json ]; then
+        npm ci --no-audit --no-fund
+      else
+        npm install --no-audit --no-fund
+      fi
+      npm run build
+    ); then
+      echo "[2/3] Aset panel web siap."
+    else
+      echo "PERINGATAN: aset panel web gagal dibangun."
+      echo "Jalankan manual: cd src && npm ci && npm run build"
+    fi
+  else
+    echo "PERINGATAN: npm tidak ditemukan. Panel web bisa error sampai aset dibangun."
+  fi
+fi
+
 # 3. Tunggu API siap menerima koneksi.
 echo "[3/3] Menunggu API siap..."
 HEALTH_OK=0

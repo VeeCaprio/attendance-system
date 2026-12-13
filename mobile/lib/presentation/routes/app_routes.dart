@@ -18,6 +18,8 @@ import 'package:attendance_mobile/presentation/screens/attendance_detail_screen.
 import 'package:attendance_mobile/presentation/screens/karyawan_login_screen.dart';
 import 'package:attendance_mobile/presentation/screens/leave_request_detail_screen.dart';
 import 'package:attendance_mobile/presentation/screens/permission_request_detail_screen.dart';
+import 'package:attendance_mobile/presentation/screens/admin_recap_screen.dart';
+import 'package:attendance_mobile/presentation/screens/change_password_screen.dart';
 
 class AppRoutes {
   static const String login = '/login';
@@ -28,6 +30,7 @@ class AppRoutes {
   static const String adminDashboard = '/admin-dashboard';
   static const String adminAttendance = '/admin-attendance';
   static const String adminApproval = '/admin-approval';
+  static const String adminRecap = '/admin-recap';
   static const String adminApprovalPermission = '/admin-approval-permission';
   static const String karyawanDashboard = '/karyawan-dashboard';
   static const String checkin = '/checkin';
@@ -37,6 +40,7 @@ class AppRoutes {
   static const String requests = '/requests';
   static const String requestsPermission = '/requests-permission';
   static const String profile = '/profile';
+  static const String changePassword = '/change-password';
   static const String announcement = '/announcement';
   static const String attendanceDetail = '/attendance-detail';
   static const String leaveDetail = '/leave-detail';
@@ -95,6 +99,8 @@ class AppRoutes {
         return MaterialPageRoute(builder: (_) => const AdminAttendanceScreen());
       case adminApproval:
         return MaterialPageRoute(builder: (_) => const AdminApprovalScreen());
+      case adminRecap:
+        return MaterialPageRoute(builder: (_) => const AdminRecapScreen());
       case adminApprovalPermission:
         return MaterialPageRoute(
             builder: (_) => const AdminApprovalScreen(initialTab: 1));
@@ -117,6 +123,9 @@ class AppRoutes {
             builder: (_) => const RequestCenterScreen(initialTab: 1));
       case profile:
         return MaterialPageRoute(builder: (_) => const ProfileScreen());
+      case changePassword:
+        return MaterialPageRoute(
+            builder: (_) => const ChangePasswordScreen());
       case announcement:
         return MaterialPageRoute(builder: (_) => const AnnouncementScreen());
       default:

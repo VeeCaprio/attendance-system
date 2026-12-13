@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:attendance_mobile/core/network/api_exception.dart';
 import 'package:attendance_mobile/data/models/attendance_model.dart';
 import 'package:attendance_mobile/data/models/employee_model.dart';
+import 'package:attendance_mobile/data/models/office_model.dart';
 import 'package:attendance_mobile/data/models/shift_model.dart';
 import 'package:attendance_mobile/data/repositories/attendance_repository.dart';
 
@@ -10,12 +11,14 @@ class AttendanceProvider extends ChangeNotifier {
 
   List<AttendanceModel> _attendances = [];
   List<ShiftModel> _shifts = [];
+  OfficeModel _office = OfficeModel.empty;
   bool _isLoading = false;
   String? _error;
   AttendanceModel? _todayAttendance;
 
   List<AttendanceModel> get attendances => _attendances;
   List<ShiftModel> get shifts => _shifts;
+  OfficeModel get office => _office;
   bool get isLoading => _isLoading;
   String? get error => _error;
   AttendanceModel? get todayAttendance => _todayAttendance;
@@ -65,6 +68,13 @@ class AttendanceProvider extends ChangeNotifier {
       // Diamkan kegagalan shift; pengguna tetap dapat melihat riwayat.
     }
 
+    // Pengaturan kantor juga tidak boleh membuat halaman absensi stuck.
+    try {
+      _office = await _repository.getOffice();
+    } catch (_) {
+      // Biarkan pengaturan lama (default) jika endpoint gagal.
+    }
+
     _isLoading = false;
     notifyListeners();
   }
@@ -74,6 +84,8 @@ class AttendanceProvider extends ChangeNotifier {
     required double latitude,
     required double longitude,
     required String photoPath,
+    double? accuracy,
+    bool isMocked = false,
     int? shiftId,
     String? notes,
   }) async {
@@ -87,6 +99,8 @@ class AttendanceProvider extends ChangeNotifier {
         latitude: latitude,
         longitude: longitude,
         photoPath: photoPath,
+        accuracy: accuracy,
+        isMocked: isMocked,
         shiftId: shiftId,
         notes: notes,
       );
@@ -107,6 +121,8 @@ class AttendanceProvider extends ChangeNotifier {
     required double latitude,
     required double longitude,
     required String photoPath,
+    double? accuracy,
+    bool isMocked = false,
     String? notes,
   }) async {
     _isLoading = true;
@@ -119,6 +135,8 @@ class AttendanceProvider extends ChangeNotifier {
         latitude: latitude,
         longitude: longitude,
         photoPath: photoPath,
+        accuracy: accuracy,
+        isMocked: isMocked,
         notes: notes,
       );
       final index = _attendances.indexWhere((a) => a.id == attendanceId);

@@ -4,6 +4,7 @@ import 'package:attendance_mobile/core/network/base_repository.dart';
 import 'package:attendance_mobile/data/models/admin_summary_model.dart';
 import 'package:attendance_mobile/data/models/attendance_model.dart';
 import 'package:attendance_mobile/data/models/leave_request_model.dart';
+import 'package:attendance_mobile/data/models/monthly_recap_model.dart';
 import 'package:attendance_mobile/data/models/permission_request_model.dart';
 import 'package:dio/dio.dart';
 
@@ -23,8 +24,27 @@ class AdminRepository {
     }
   }
 
-  Future<List<AttendanceModel>> getAttendances({String? date}) async {
+  Future<MonthlyRecap> getMonthlyRecap({
+    required int month,
+    required int year,
+  }) async {
     try {
+      final response = await ApiClient.dio.get(
+        AppConstants.adminRecap,
+        queryParameters: {'month': month, 'year': year},
+      );
+      final data = BaseRepository.handleResponse(response);
+      final payload = data['data'];
+      if (payload is! Map) {
+        throw Exception('Rekap bulanan tidak valid');
+      }
+      return MonthlyRecap.fromJson(Map<String, dynamic>.from(payload));
+    } on DioException catch (e) {
+      throw BaseRepository.handleError(e);
+    }
+  }
+
+  Future<List<AttendanceModel>> getAttendances({String? date}) async {    try {
       final response = await ApiClient.dio.get(
         AppConstants.adminAttendances,
         queryParameters: {

@@ -14,6 +14,10 @@ class AppConstants {
   static const String login = '$apiVersion/auth/login';
   static const String logout = '$apiVersion/auth/logout';
   static const String me = '$apiVersion/auth/me';
+  static const String changePassword = '$apiVersion/auth/change-password';
+
+  // Endpoint Pengaturan Kantor
+  static const String office = '$apiVersion/office';
 
   // Endpoint Dashboard
   static const String dashboard = '$apiVersion/dashboard';
@@ -42,6 +46,7 @@ class AppConstants {
 
   // Endpoint Admin (khusus role admin)
   static const String adminSummary = '$apiVersion/admin/summary';
+  static const String adminRecap = '$apiVersion/admin/recap';
   static const String adminAttendances = '$apiVersion/admin/attendances';
   static const String adminLeaveRequests = '$apiVersion/admin/leave-requests';
   static const String adminPermissionRequests =

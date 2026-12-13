@@ -9,6 +9,7 @@ import 'package:attendance_mobile/core/theme/app_theme.dart';
 import 'package:attendance_mobile/core/utils/formatters.dart';
 import 'package:attendance_mobile/data/models/attendance_model.dart';
 import 'package:attendance_mobile/data/models/employee_model.dart';
+import 'package:attendance_mobile/data/models/office_model.dart';
 import 'package:attendance_mobile/data/models/shift_model.dart';
 import 'package:attendance_mobile/providers/attendance_provider.dart';
 import 'package:attendance_mobile/providers/auth_provider.dart';
@@ -28,6 +29,7 @@ class _CheckInScreenState extends State<CheckInScreen> {
   Position? _currentPosition;
   bool _isGettingLocation = false;
   bool _initializing = true;
+  bool _mockDetected = false;
   int? _selectedShiftId;
 
   @override
@@ -57,6 +59,7 @@ class _CheckInScreenState extends State<CheckInScreen> {
 
   Future<void> _getLocation() async {
     if (_isGettingLocation) return;
+    final office = context.read<AttendanceProvider>().office;
     setState(() => _isGettingLocation = true);
     try {
       final serviceEnabled = await Geolocator.isLocationServiceEnabled();
@@ -91,8 +94,36 @@ class _CheckInScreenState extends State<CheckInScreen> {
         desiredAccuracy: LocationAccuracy.high,
         timeLimit: const Duration(seconds: 20),
       );
+
+      if (position.isMocked) {
+        if (mounted) {
+          setState(() {
+            _currentPosition = null;
+            _mockDetected = true;
+          });
+        }
+        _showToast(
+          'Mock GPS terdeteksi. Matikan aplikasi lokasi palsu lalu coba lagi.',
+          Colors.red,
+        );
+        return;
+      }
+
       if (mounted) {
-        setState(() => _currentPosition = position);
+        setState(() {
+          _currentPosition = position;
+          _mockDetected = false;
+        });
+      }
+
+      if (office.enforceGeofence &&
+          office.maxAccuracyMeters > 0 &&
+          position.accuracy > office.maxAccuracyMeters) {
+        _showToast(
+          'Akurasi GPS masih ${position.accuracy.toStringAsFixed(0)} m. '
+          'Tunggu sinyal membaik sebelum absen.',
+          Colors.orange,
+        );
       }
     } catch (e) {
       debugPrint('GET LOCATION ERROR: $e');
@@ -107,11 +138,11 @@ class _CheckInScreenState extends State<CheckInScreen> {
     }
   }
 
-  Future<void> _pickImage(ImageSource source) async {
+  Future<void> _pickImage() async {
     try {
       final picker = ImagePicker();
       final picked = await picker.pickImage(
-        source: source,
+        source: ImageSource.camera,
         maxWidth: 1024,
         maxHeight: 1024,
         imageQuality: 80,
@@ -149,9 +180,37 @@ class _CheckInScreenState extends State<CheckInScreen> {
       _showToast('Lokasi belum didapatkan.', Colors.orange);
       return;
     }
-    if (_photoFile == null) {
-      _showToast('Foto wajib diambil.', Colors.orange);
+    if (_currentPosition!.isMocked || _mockDetected) {
+      _showToast(
+        'Mock GPS terdeteksi. Matikan lokasi palsu lalu ambil lokasi ulang.',
+        Colors.red,
+      );
       return;
+    }
+    if (_photoFile == null) {
+      _showToast('Foto wajib diambil langsung dari kamera.', Colors.orange);
+      return;
+    }
+
+    final office = attendance.office;
+    if (office.enforceGeofence && office.hasCoordinate) {
+      final distance = _distanceToOffice(office);
+      if (distance != null && distance > office.radiusMeters + 30) {
+        _showToast(
+          'Anda berada ${distance.toStringAsFixed(0)} m dari kantor. '
+          'Maksimal ${office.radiusMeters} m.',
+          Colors.red,
+        );
+        return;
+      }
+      if (office.maxAccuracyMeters > 0 &&
+          _currentPosition!.accuracy > office.maxAccuracyMeters) {
+        _showToast(
+          'Akurasi GPS terlalu rendah. Tunggu sinyal membaik lalu coba lagi.',
+          Colors.red,
+        );
+        return;
+      }
     }
 
     final success = isCheckOut
@@ -159,12 +218,16 @@ class _CheckInScreenState extends State<CheckInScreen> {
             attendanceId: today.id,
             latitude: _currentPosition!.latitude,
             longitude: _currentPosition!.longitude,
+            accuracy: _currentPosition!.accuracy,
+            isMocked: _currentPosition!.isMocked,
             photoPath: _photoFile!.path,
           )
         : await attendance.checkIn(
             status: 'hadir',
             latitude: _currentPosition!.latitude,
             longitude: _currentPosition!.longitude,
+            accuracy: _currentPosition!.accuracy,
+            isMocked: _currentPosition!.isMocked,
             photoPath: _photoFile!.path,
             shiftId: shiftId,
           );
@@ -204,6 +267,16 @@ class _CheckInScreenState extends State<CheckInScreen> {
         today != null && today.checkIn != null && today.checkOut == null;
     final isCompleted = today != null && today.checkOut != null;
     final selectedShift = _resolveShift(attendance, employee, today);
+    final office = attendance.office;
+    final distance = _distanceToOffice(office);
+    final outsideArea = office.enforceGeofence &&
+        office.hasCoordinate &&
+        distance != null &&
+        distance > office.radiusMeters + 30;
+    final lowAccuracy = office.enforceGeofence &&
+        office.maxAccuracyMeters > 0 &&
+        _currentPosition != null &&
+        _currentPosition!.accuracy > office.maxAccuracyMeters;
 
     if (_initializing) {
       return Scaffold(
@@ -246,7 +319,7 @@ class _CheckInScreenState extends State<CheckInScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           const Text(
-                            'Lokasi Anda',
+                            'Lokasi & Area Kantor',
                             style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w800,
@@ -256,10 +329,12 @@ class _CheckInScreenState extends State<CheckInScreen> {
                           const SizedBox(height: 2),
                           Text(
                             _currentPosition != null
-                                ? '${_currentPosition!.latitude.toStringAsFixed(6)}, ${_currentPosition!.longitude.toStringAsFixed(6)}'
+                                ? '${_currentPosition!.latitude.toStringAsFixed(6)}, '
+                                    '${_currentPosition!.longitude.toStringAsFixed(6)} '
+                                    '• akurasi ${_currentPosition!.accuracy.toStringAsFixed(0)} m'
                                 : 'Lokasi belum didapatkan',
                             style: TextStyle(
-                              fontSize: 12,
+                              fontSize: 11.5,
                               color: _currentPosition != null
                                   ? AppColors.textMuted
                                   : AppColors.amber,
@@ -274,9 +349,83 @@ class _CheckInScreenState extends State<CheckInScreen> {
                         label: 'Aktif',
                         color: AppColors.green,
                         icon: Icons.check_circle_rounded,
+                      )
+                    else if (_mockDetected)
+                      const StatusPill(
+                        label: 'Mock GPS',
+                        color: AppColors.red,
+                        icon: Icons.warning_amber_rounded,
                       ),
                   ],
                 ),
+                const SizedBox(height: 12),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF8FAFC),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: AppColors.border),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _locationLine(
+                        Icons.business_rounded,
+                        office.name,
+                        color: AppColors.primary,
+                      ),
+                      if (office.address != null && office.address!.isNotEmpty)
+                        _locationLine(
+                          Icons.place_outlined,
+                          office.address!,
+                          color: AppColors.textMuted,
+                        ),
+                      if (office.hasCoordinate)
+                        _locationLine(
+                          Icons.radio_button_checked_rounded,
+                          'Radius ${office.radiusMeters} m • '
+                              '${office.enforceGeofence ? 'validasi area aktif' : 'validasi area belum aktif'}',
+                          color: office.enforceGeofence
+                              ? AppColors.green
+                              : AppColors.textMuted,
+                        )
+                      else
+                        _locationLine(
+                          Icons.info_outline_rounded,
+                          'Admin belum mengatur titik koordinat kantor.',
+                          color: AppColors.amber,
+                        ),
+                      if (distance != null)
+                        _locationLine(
+                          Icons.near_me_rounded,
+                          'Jarak ke kantor ${distance.toStringAsFixed(0)} m',
+                          color: outsideArea ? AppColors.red : AppColors.green,
+                        ),
+                    ],
+                  ),
+                ),
+                if (_mockDetected) ...[
+                  const SizedBox(height: 10),
+                  _warningText(
+                    'Mock GPS terdeteksi. Matikan aplikasi lokasi palsu, '
+                    'lalu tekan Perbarui Lokasi.',
+                  ),
+                ],
+                if (distance != null && outsideArea) ...[
+                  const SizedBox(height: 10),
+                  _warningText(
+                    'Anda berada ${distance.toStringAsFixed(0)} m dari kantor. '
+                    'Absensi hanya diizinkan dalam radius ${office.radiusMeters} m.',
+                  ),
+                ],
+                if (lowAccuracy) ...[
+                  const SizedBox(height: 10),
+                  _warningText(
+                    'Akurasi GPS ${_currentPosition!.accuracy.toStringAsFixed(0)} m '
+                    'melebihi batas ${office.maxAccuracyMeters} m. Tunggu sinyal membaik.',
+                  ),
+                ],
                 const SizedBox(height: 14),
                 SizedBox(
                   width: double.infinity,
@@ -334,7 +483,7 @@ class _CheckInScreenState extends State<CheckInScreen> {
                           ),
                           SizedBox(height: 2),
                           Text(
-                            'Ambil foto selfie sebagai bukti kehadiran.',
+                            'Ambil foto langsung dari kamera. Galeri tidak diizinkan.',
                             style: TextStyle(
                               fontSize: 11.5,
                               color: AppColors.textMuted,
@@ -347,7 +496,7 @@ class _CheckInScreenState extends State<CheckInScreen> {
                 ),
                 const SizedBox(height: 14),
                 GestureDetector(
-                  onTap: isCompleted ? null : _showImageSourceDialog,
+                  onTap: isCompleted ? null : _pickImage,
                   child: Container(
                     height: 210,
                     width: double.infinity,
@@ -431,7 +580,7 @@ class _CheckInScreenState extends State<CheckInScreen> {
                               ),
                               const SizedBox(height: 3),
                               const Text(
-                                'Kamera atau galeri',
+                                'Kamera wajib • tanpa galeri',
                                 style: TextStyle(
                                   fontSize: 11,
                                   color: AppColors.textMuted,
@@ -502,7 +651,7 @@ class _CheckInScreenState extends State<CheckInScreen> {
             ),
           const SizedBox(height: 10),
           const Text(
-            'Pastikan GPS aktif dan Anda berada di area kantor sebelum absen.',
+            'Pastikan GPS aktif, Anda berada di area kantor, dan foto diambil langsung dari kamera.',
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 11, color: AppColors.textMuted),
           ),
@@ -921,85 +1070,71 @@ class _CheckInScreenState extends State<CheckInScreen> {
     );
   }
 
-  void _showImageSourceDialog() {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (sheetContext) {
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(18, 14, 18, 18),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Center(
-                  child: Container(
-                    width: 38,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: AppColors.border,
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                const Text(
-                  'Ambil Foto Absensi',
-                  style: TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w800,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                ListTile(
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  tileColor: const Color(0xFFF8FAFC),
-                  leading: const Icon(
-                    Icons.camera_alt_rounded,
-                    color: AppColors.primary,
-                  ),
-                  title: const Text(
-                    'Kamera',
-                    style: TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                  subtitle: const Text('Ambil foto langsung'),
-                  onTap: () {
-                    Navigator.pop(sheetContext);
-                    _pickImage(ImageSource.camera);
-                  },
-                ),
-                const SizedBox(height: 8),
-                ListTile(
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  tileColor: const Color(0xFFF8FAFC),
-                  leading: const Icon(
-                    Icons.photo_library_rounded,
-                    color: AppColors.primary,
-                  ),
-                  title: const Text(
-                    'Galeri',
-                    style: TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                  subtitle: const Text('Pilih foto dari galeri'),
-                  onTap: () {
-                    Navigator.pop(sheetContext);
-                    _pickImage(ImageSource.gallery);
-                  },
-                ),
-              ],
+  double? _distanceToOffice(OfficeModel office) {
+    if (!office.hasCoordinate || _currentPosition == null) return null;
+    return Geolocator.distanceBetween(
+      _currentPosition!.latitude,
+      _currentPosition!.longitude,
+      office.latitude!,
+      office.longitude!,
+    );
+  }
+
+  Widget _locationLine(IconData icon, String text, {required Color color}) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 5),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, size: 13, color: color),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Text(
+              text,
+              style: TextStyle(
+                fontSize: 11,
+                height: 1.35,
+                fontWeight: FontWeight.w600,
+                color: color,
+              ),
             ),
           ),
-        );
-      },
+        ],
+      ),
+    );
+  }
+
+  Widget _warningText(String text) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: AppColors.redSoft,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: AppColors.red.withOpacity(0.25)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Icon(
+            Icons.warning_amber_rounded,
+            size: 16,
+            color: AppColors.red,
+          ),
+          const SizedBox(width: 7),
+          Expanded(
+            child: Text(
+              text,
+              style: const TextStyle(
+                fontSize: 10.5,
+                height: 1.35,
+                fontWeight: FontWeight.w600,
+                color: AppColors.red,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -14,6 +14,7 @@ from .routers import (
     attendances,
     auth,
     dashboard,
+    office,
     requests,
     shifts,
 )
@@ -80,6 +81,7 @@ app.include_router(auth.router, prefix=API_PREFIX)
 app.include_router(dashboard.router, prefix=API_PREFIX)
 app.include_router(attendances.router, prefix=API_PREFIX)
 app.include_router(shifts.router, prefix=API_PREFIX)
+app.include_router(office.router, prefix=API_PREFIX)
 app.include_router(requests.router, prefix=API_PREFIX)
 app.include_router(announcements.router, prefix=API_PREFIX)
 app.include_router(admin.router, prefix=API_PREFIX)

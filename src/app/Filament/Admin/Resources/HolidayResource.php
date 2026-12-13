@@ -14,13 +14,17 @@ class HolidayResource extends Resource
 {
     protected static ?string $model = Holiday::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-briefcase';
+    protected static ?string $navigationIcon = 'heroicon-o-calendar-days';
 
-    protected static ?string $navigationLabel = 'Holidays';
+    protected static ?string $navigationLabel = 'Hari Libur';
 
-    protected static ?string $navigationGroup = null;
+    protected static ?string $navigationGroup = 'PENGATURAN';
 
     protected static ?int $navigationSort = 2;
+
+    protected static ?string $modelLabel = 'Hari Libur';
+
+    protected static ?string $pluralModelLabel = 'Hari Libur';
 
     public static function form(Form $form): Form
     {

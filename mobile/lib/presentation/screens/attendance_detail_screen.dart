@@ -228,44 +228,78 @@ class _AttendanceDetailScreenState extends State<AttendanceDetailScreen> {
             ],
           ),
         ),
-        if (attendance.photo != null && attendance.photo!.isNotEmpty) ...[
+        if (attendance.hasLocationEvidence) ...[
           const SizedBox(height: 18),
-          const SectionTitle(title: 'Foto Absensi'),
+          const SectionTitle(title: 'Bukti Lokasi'),
           AppCard(
-            padding: const EdgeInsets.all(12),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(14),
-              child: Image.network(
-                _photoUrl(attendance.photo!),
-                width: double.infinity,
-                height: 260,
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) => Container(
-                  width: double.infinity,
-                  height: 220,
-                  color: const Color(0xFFF1F5F9),
-                  child: const Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        Icons.broken_image_outlined,
-                        size: 36,
-                        color: AppColors.textMuted,
-                      ),
-                      SizedBox(height: 8),
-                      Text(
-                        'Foto tidak dapat dimuat',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: AppColors.textMuted,
-                        ),
-                      ),
-                    ],
-                  ),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+            child: Column(
+              children: [
+                InfoRow(
+                  icon: Icons.login_rounded,
+                  label: 'Koordinat Masuk',
+                  value: attendance.checkInLocationLabel,
                 ),
-              ),
+                if (attendance.checkInDistance != null) ...[
+                  const Divider(height: 1),
+                  InfoRow(
+                    icon: Icons.near_me_rounded,
+                    label: 'Jarak Saat Masuk',
+                    value:
+                        '${attendance.checkInDistance!.toStringAsFixed(0)} m dari kantor',
+                    iconColor: AppColors.green,
+                  ),
+                ],
+                if (attendance.checkInAccuracy != null) ...[
+                  const Divider(height: 1),
+                  InfoRow(
+                    icon: Icons.gps_fixed_rounded,
+                    label: 'Akurasi GPS Masuk',
+                    value:
+                        '±${attendance.checkInAccuracy!.toStringAsFixed(0)} m',
+                  ),
+                ],
+                if (attendance.checkOutLatitude != null) ...[
+                  const Divider(height: 1),
+                  InfoRow(
+                    icon: Icons.logout_rounded,
+                    label: 'Koordinat Keluar',
+                    value: attendance.checkOutLocationLabel,
+                  ),
+                ],
+                if (attendance.checkOutDistance != null) ...[
+                  const Divider(height: 1),
+                  InfoRow(
+                    icon: Icons.near_me_rounded,
+                    label: 'Jarak Saat Keluar',
+                    value:
+                        '${attendance.checkOutDistance!.toStringAsFixed(0)} m dari kantor',
+                    iconColor: AppColors.green,
+                  ),
+                ],
+                if (attendance.checkOutAccuracy != null) ...[
+                  const Divider(height: 1),
+                  InfoRow(
+                    icon: Icons.gps_fixed_rounded,
+                    label: 'Akurasi GPS Keluar',
+                    value:
+                        '±${attendance.checkOutAccuracy!.toStringAsFixed(0)} m',
+                  ),
+                ],
+              ],
             ),
           ),
+        ],
+        if (attendance.photo != null && attendance.photo!.isNotEmpty) ...[
+          const SizedBox(height: 18),
+          const SectionTitle(title: 'Foto Check-In'),
+          _photoCard(attendance.photo!),
+        ],
+        if (attendance.checkOutPhoto != null &&
+            attendance.checkOutPhoto!.isNotEmpty) ...[
+          const SizedBox(height: 18),
+          const SectionTitle(title: 'Foto Check-Out'),
+          _photoCard(attendance.checkOutPhoto!),
         ],
         const SizedBox(height: 18),
         Container(
@@ -330,6 +364,44 @@ class _AttendanceDetailScreenState extends State<AttendanceDetailScreen> {
             ],
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _photoCard(String path) {
+    return AppCard(
+      padding: const EdgeInsets.all(12),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(14),
+        child: Image.network(
+          _photoUrl(path),
+          width: double.infinity,
+          height: 260,
+          fit: BoxFit.cover,
+          errorBuilder: (context, error, stackTrace) => Container(
+            width: double.infinity,
+            height: 220,
+            color: const Color(0xFFF1F5F9),
+            child: const Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  Icons.broken_image_outlined,
+                  size: 36,
+                  color: AppColors.textMuted,
+                ),
+                SizedBox(height: 8),
+                Text(
+                  'Foto tidak dapat dimuat',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: AppColors.textMuted,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

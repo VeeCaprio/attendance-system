@@ -12,19 +12,19 @@ use Filament\Tables\Table;
 
 class ShiftResource extends Resource
 {
-                protected static ?string $model = Shift::class;
+    protected static ?string $model = Shift::class;
 
-            protected static ?string $navigationIcon = 'heroicon-o-briefcase';
+    protected static ?string $navigationIcon = 'heroicon-o-briefcase';
 
-                protected static ?string $navigationLabel = 'Shifts';
+    protected static ?string $navigationLabel = 'Shifts';
 
-                protected static ?string $navigationGroup = null;
+    protected static ?string $navigationGroup = 'ABSENSI';
 
-                protected static ?int $navigationSort = 3;
-                
-                protected static ?string $modelLabel = 'Shift';
+    protected static ?int $navigationSort = 4;
 
-                protected static ?string $pluralModelLabel = 'Shift';
+    protected static ?string $modelLabel = 'Shift';
+
+    protected static ?string $pluralModelLabel = 'Shift';
 
                 public static function canViewAny(): bool
             {

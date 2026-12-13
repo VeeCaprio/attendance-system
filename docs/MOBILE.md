@@ -147,6 +147,46 @@ Sistem memakai tiga shift profesional:
 - Shift malam dihitung melewati tengah malam dan check-out tetap dikenali
   hingga 16 jam setelah check-in.
 
+### Lokasi kantor, GPS, dan foto absensi
+
+Admin mengatur lokasi lewat panel web **Pengaturan → Lokasi Kantor**
+(`/admin/manage-office-settings`). Isi nama/alamat kantor, koordinat latitude
+dan longitude, radius absensi, serta batas akurasi GPS. Aktifkan opsi
+**Wajibkan absensi di dalam area kantor** setelah koordinat dipastikan benar.
+
+- Mock GPS selalu ditolak, meskipun validasi area sedang nonaktif.
+- Saat validasi area aktif, absensi hanya diterima bila akurasi GPS memadai
+  dan jarak ke kantor tidak melebihi radius + toleransi 30 meter.
+- Bila koordinat belum diisi atau validasi belum diaktifkan, absensi tetap
+  dapat dilakukan sebagai mode transisi.
+- Foto check-in dan check-out wajib diambil langsung dari kamera. Pilihan
+  galeri sudah dihapus agar bukti kehadiran tidak dapat dipalsukan.
+- Foto check-in dan check-out disimpan terpisah. Detail absensi menampilkan
+  koordinat, jarak, akurasi, serta kedua foto tersebut.
+- Panel web sebaiknya dibuka dengan akun ber-role `super_admin`. Akun
+  `admin@company.com` adalah akun untuk APK admin di HP.
+
+### Rekap bulanan dan hari libur
+
+Rekap menghitung hari kerja Senin-Jumat dikurangi tanggal pada tabel
+**Hari Libur**. Alpha adalah hari kerja yang tidak tercakup absensi, cuti
+disetujui, atau izin/sakit yang disetujui. Tanggal yang sama tidak dihitung
+dua kali.
+
+- Panel web: menu **Rekap Absensi** (`/admin/attendance-report`) dengan ekspor
+  CSV dan PDF.
+- APK admin: menu **Rekap Bulanan** pada dashboard admin.
+- Hari libur dikelola di panel web melalui menu **Pengaturan → Hari Libur**.
+
+### Keamanan akun
+
+- Token login berlaku 30 hari. Nilai dapat diubah lewat environment
+  `TOKEN_TTL_DAYS` pada container API.
+- Menu **Profil → Ganti Password** mencabut sesi login di perangkat lain.
+  Perangkat yang sedang dipakai tetap aktif agar pengguna tidak terlogout
+  mendadak.
+- Password baru minimal 8 karakter dan tidak boleh sama dengan password lama.
+
 ### Menjalankan server setelah laptop menyala
 
 Aplikasi di HP tetap bisa dibuka tanpa Flutter, tetapi **server API harus
@@ -307,6 +347,19 @@ python3 mobile-api/tests/api_shift_test.py
 
 Total skenario saat ini: 22. Hasil yang diharapkan: semua `PASS`.
 
+### Uji fitur profesional API
+
+Skrip ini menguji pengaturan kantor, geofence, penolakan mock GPS, rekap
+bulanan, dan validasi ganti password. Pengaturan geofence sementara
+dikembalikan otomatis di blok `finally`.
+
+```bash
+cd /root/perkuliahan/attendance-system
+python3 mobile-api/tests/api_professional_test.py
+```
+
+Total skenario saat ini: 13. Hasil yang diharapkan: semua `PASS`.
+
 ## 5. Alur manual yang wajib dicek sebelum demo
 
 1. Login karyawan.
@@ -323,6 +376,15 @@ Total skenario saat ini: 22. Hasil yang diharapkan: semua `PASS`.
 10. Buka Check-In, pastikan tiga shift (Pagi, Siang, Malam) tampil, pilih satu,
     lalu pastikan shift terkunci saat check-out.
 11. Buka detail absensi dan pastikan nama shift beserta jamnya tampil.
+12. Atur lokasi kantor di panel web, aktifkan validasi area, lalu pastikan
+    absensi dari luar radius dan mock GPS ditolak dengan pesan yang jelas.
+13. Pastikan foto hanya bisa diambil dari kamera dan foto check-out tampil
+    terpisah pada detail absensi.
+14. Buka Rekap Bulanan di APK admin dan Laporan Absensi di panel web; cek
+    angka hari kerja, alpha, serta ekspor CSV/PDF.
+15. Tambahkan satu hari libur, pastikan hari kerja pada rekap berkurang.
+16. Ganti password dari Profil, login ulang dengan password baru, lalu
+    kembalikan password demo.
 
 ## 6. Troubleshooting
 
@@ -361,6 +423,21 @@ dengan alamat yang sama. Dari Windows, gunakan `http://127.0.0.1:8000/health`
 Firewall Windows dan Hyper-V untuk port 80/8000 sudah diatur oleh skrip
 penyiapan. Jika HP tetap tidak bisa terhubung, pastikan HP dan laptop berada di
 Wi-Fi yang sama dan router tidak mengaktifkan isolasi antar-perangkat.
+
+### Panel web error `Vite manifest not found`
+
+Panel memakai tema Vite. Folder `src/public/build/` tidak disimpan di Git,
+jadi aset perlu dibangun sekali setelah clone atau setelah memperbarui
+tampilan:
+
+```bash
+cd src
+npm ci --no-audit --no-fund
+npm run build
+```
+
+`tool/start_server.sh` melakukan langkah ini otomatis bila manifest belum ada
+dan `npm` tersedia.
 
 ### Container API/DB tidak berjalan
 
@@ -409,5 +486,11 @@ docker exec -i attendance-system_db mysql -uroot -pp455w0rd attendancesystem \
 - [ ] Approval dan reject admin berhasil.
 - [ ] Status dan riwayat berubah di aplikasi karyawan.
 - [ ] Attendance `id=3` dan fotonya masih ada.
+- [ ] Lokasi kantor dan radius sudah diatur; mock GPS serta lokasi luar area
+      ditolak.
+- [ ] Foto absensi hanya bisa dari kamera; foto check-in/check-out terpisah.
+- [ ] Rekap bulanan dan ekspor CSV/PDF panel web berjalan.
+- [ ] Hari libur mengurangi jumlah hari kerja pada rekap.
+- [ ] Ganti password berhasil dan sesi perangkat lain keluar.
 - [ ] Data uji `E2E ...` sudah dibersihkan.
 - [ ] `flutter analyze`, `flutter test`, dan integration test lulus.

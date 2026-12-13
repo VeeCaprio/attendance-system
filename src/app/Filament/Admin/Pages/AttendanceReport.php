@@ -2,107 +2,111 @@
 
 namespace App\Filament\Admin\Pages;
 
-use App\Models\Employee;
+use App\Services\MonthlyRecapService;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Filament\Pages\Page;
 use Symfony\Component\HttpFoundation\StreamedResponse;
-use Barryvdh\DomPDF\Facade\Pdf;
-
 
 class AttendanceReport extends Page
 {
-    public function exportPdf()
-{
-    $pdf = Pdf::loadView('pdf.attendance-report', [
-        'report' => $this->report,
-        'month' => $this->month,
-        'year' => $this->year,
-    ]);
-
-    return response()->streamDownload(
-        fn () => print($pdf->output()),
-        'laporan-absensi-' . $this->month . '-' . $this->year . '.pdf'
-    );
-}
-
     public ?int $month = null;
 
-public ?int $year = null;
+    public ?int $year = null;
 
-public function mount(): void
-{
-    $this->month = now()->month;
-    $this->year = now()->year;
-}
-
-    public function exportCsv(): StreamedResponse
-{
-    $fileName = 'laporan-absensi-' . now()->format('Y-m-d') . '.csv';
-
-    return response()->streamDownload(function () {
-        $handle = fopen('php://output', 'w');
-
-        fputcsv($handle, [
-            'Pegawai',
-            'Hadir',
-            'Terlambat',
-            'Cuti',
-            'Izin',
-            'Sakit',
-        ]);
-
-        foreach ($this->report as $employee) {
-            fputcsv($handle, [
-                $employee->name,
-                $employee->hadir_count,
-                $employee->terlambat_count,
-                $employee->cuti_count,
-                $employee->izin_count,
-                $employee->sakit_count,
-            ]);
-        }
-
-        fclose($handle);
-    }, $fileName);
-}
     protected static ?string $navigationIcon = 'heroicon-o-document-chart-bar';
 
-    protected static ?string $navigationLabel = 'Laporan Absensi';
+    protected static ?string $navigationLabel = 'Rekap Absensi';
 
-    protected static ?string $navigationGroup = 'LAPORAN';
+    protected static ?string $navigationGroup = 'ABSENSI';
 
-    protected static ?int $navigationSort = 1;
+    protected static ?int $navigationSort = 5;
 
     protected static string $view = 'filament.admin.pages.attendance-report';
 
-    public function getReportProperty()
-{
-    return Employee::query()
-        ->withCount([
-            'attendances as hadir_count' => fn ($query) => $query
-                ->whereMonth('created_at', $this->month)
-                ->whereYear('created_at', $this->year)
-                ->whereIn('status', ['hadir', 'present']),
+    public function mount(): void
+    {
+        $this->month = (int) now()->month;
+        $this->year = (int) now()->year;
+    }
 
-            'attendances as terlambat_count' => fn ($query) => $query
-                ->whereMonth('created_at', $this->month)
-                ->whereYear('created_at', $this->year)
-                ->where('status', 'terlambat'),
+    public function getReportProperty(): array
+    {
+        return app(MonthlyRecapService::class)->forMonth(
+            max(1, min((int) $this->month, 12)),
+            (int) ($this->year ?: now()->year),
+        );
+    }
 
-            'attendances as cuti_count' => fn ($query) => $query
-                ->whereMonth('created_at', $this->month)
-                ->whereYear('created_at', $this->year)
-                ->where('status', 'leave'),
+    public function exportCsv(): StreamedResponse
+    {
+        $recap = $this->report;
+        $fileName = 'rekap-absensi-' . $recap['year'] . '-' . str_pad((string) $recap['month'], 2, '0', STR_PAD_LEFT) . '.csv';
 
-            'attendances as izin_count' => fn ($query) => $query
-                ->whereMonth('created_at', $this->month)
-                ->whereYear('created_at', $this->year)
-                ->where('status', 'izin'),
+        return response()->streamDownload(function () use ($recap) {
+            $handle = fopen('php://output', 'w');
 
-            'attendances as sakit_count' => fn ($query) => $query
-                ->whereMonth('created_at', $this->month)
-                ->whereYear('created_at', $this->year)
-                ->where('status', 'sakit'),
-        ])
-        ->get();
-}
+            fputcsv($handle, [
+                'Pegawai',
+                'Email',
+                'Divisi',
+                'Shift',
+                'Hadir',
+                'Hadir Hari Kerja',
+                'Terlambat',
+                'Cuti (hari)',
+                'Izin/Sakit (hari)',
+                'Alpha',
+                'Menit Terlambat',
+                'Menit Kerja',
+                'Kehadiran (%)',
+            ]);
+
+            foreach ($recap['employees'] as $row) {
+                fputcsv($handle, [
+                    $row['name'],
+                    $row['email'],
+                    $row['division'] ?? '-',
+                    $row['shift'] ?? '-',
+                    $row['present'],
+                    $row['present_working_days'],
+                    $row['late'],
+                    $row['leave'],
+                    $row['permission'],
+                    $row['absent'],
+                    $row['late_minutes'],
+                    $row['work_minutes'],
+                    $row['attendance_rate'],
+                ]);
+            }
+
+            fputcsv($handle, [
+                'TOTAL',
+                '',
+                '',
+                '',
+                $recap['totals']['present'],
+                '',
+                $recap['totals']['late'],
+                $recap['totals']['leave'],
+                $recap['totals']['permission'],
+                $recap['totals']['absent'],
+                $recap['totals']['late_minutes'],
+                $recap['totals']['work_minutes'],
+                '',
+            ]);
+
+            fclose($handle);
+        }, $fileName);
+    }
+
+    public function exportPdf()
+    {
+        $recap = $this->report;
+        $pdf = Pdf::loadView('pdf.monthly-recap', ['recap' => $recap]);
+
+        return response()->streamDownload(
+            fn () => print ($pdf->output()),
+            'rekap-absensi-' . $recap['year'] . '-' . str_pad((string) $recap['month'], 2, '0', STR_PAD_LEFT) . '.pdf'
+        );
+    }
 }

@@ -24,6 +24,17 @@ class Attendance extends Model
         'work_duration',
         'notes',
         'photo',
+        'check_out_photo',
+        'check_in_latitude',
+        'check_in_longitude',
+        'check_in_accuracy',
+        'check_in_distance',
+        'check_in_mocked',
+        'check_out_latitude',
+        'check_out_longitude',
+        'check_out_accuracy',
+        'check_out_distance',
+        'check_out_mocked',
     ];
 
     /**
@@ -39,6 +50,16 @@ class Attendance extends Model
         'check_in' => 'datetime',
         'check_out' => 'datetime',
         'is_late' => 'boolean',
+        'check_in_mocked' => 'boolean',
+        'check_out_mocked' => 'boolean',
+        'check_in_latitude' => 'float',
+        'check_in_longitude' => 'float',
+        'check_in_accuracy' => 'float',
+        'check_in_distance' => 'float',
+        'check_out_latitude' => 'float',
+        'check_out_longitude' => 'float',
+        'check_out_accuracy' => 'float',
+        'check_out_distance' => 'float',
     ];
 
     protected function date(): Attribute

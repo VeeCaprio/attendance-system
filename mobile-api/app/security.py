@@ -1,5 +1,7 @@
 import hashlib
+import os
 import secrets
+from datetime import timedelta
 
 import bcrypt
 from fastapi import Depends
@@ -49,21 +51,39 @@ def hash_token(raw_token: str) -> str:
     return hashlib.sha256(raw_token.encode("utf-8")).hexdigest()
 
 
-def create_token(session: Session, user: User) -> str:
+def token_ttl_days() -> int:
+    try:
+        return max(int(os.getenv("TOKEN_TTL_DAYS", "30")), 1)
+    except (TypeError, ValueError):
+        return 30
+
+
+def create_token(session: Session, user: User) -> tuple[str, object]:
     raw = secrets.token_hex(20)
     now = now_local()
+    expires_at = now + timedelta(days=token_ttl_days())
     token = PersonalAccessToken(
         tokenable_type="App\\Models\\User",
         tokenable_id=user.id,
         name="mobile_token",
         token=hash_token(raw),
         abilities='["*"]',
+        expires_at=expires_at,
         created_at=now,
         updated_at=now,
     )
     session.add(token)
     session.commit()
-    return raw
+    return raw, expires_at
+
+
+def hash_password(password: str) -> str:
+    """Hash password dengan bcrypt dan prefix $2y$ agar kompatibel Laravel."""
+    hashed = bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt(rounds=12))
+    decoded = hashed.decode("utf-8")
+    if decoded.startswith("$2b$"):
+        return "$2y$" + decoded[4:]
+    return decoded
 
 
 def load_user(session: Session, user_id: int) -> User | None:

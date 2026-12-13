@@ -1,7 +1,18 @@
 from datetime import date, datetime, time
 from typing import Optional
 
-from sqlalchemy import BigInteger, Boolean, Date, DateTime, ForeignKey, Integer, String, Text, Time
+from sqlalchemy import (
+    BigInteger,
+    Boolean,
+    Date,
+    DateTime,
+    Float,
+    ForeignKey,
+    Integer,
+    String,
+    Text,
+    Time,
+)
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 
@@ -99,6 +110,17 @@ class Attendance(Base):
     work_duration: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
     notes: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     photo: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
+    check_out_photo: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
+    check_in_latitude: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+    check_in_longitude: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+    check_in_accuracy: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+    check_in_distance: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+    check_in_mocked: Mapped[bool] = mapped_column(Boolean, default=False)
+    check_out_latitude: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+    check_out_longitude: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+    check_out_accuracy: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+    check_out_distance: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+    check_out_mocked: Mapped[bool] = mapped_column(Boolean, default=False)
     created_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
     updated_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
 
@@ -140,6 +162,32 @@ class PermissionRequest(Base):
     updated_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
 
     employee: Mapped[Optional[Employee]] = relationship()
+
+
+class Holiday(Base):
+    __tablename__ = "holidays"
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    name: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
+    date: Mapped[Optional[date]] = mapped_column(Date, nullable=True)
+    description: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    created_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
+    updated_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
+
+
+class OfficeSetting(Base):
+    __tablename__ = "office_settings"
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    name: Mapped[str] = mapped_column(String(255), default="Kantor Pusat")
+    address: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    latitude: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+    longitude: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+    radius_meters: Mapped[int] = mapped_column(Integer, default=100)
+    max_accuracy_meters: Mapped[int] = mapped_column(Integer, default=100)
+    enforce_geofence: Mapped[bool] = mapped_column(Boolean, default=False)
+    created_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
+    updated_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
 
 
 class Announcement(Base):

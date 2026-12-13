@@ -1,17 +1,25 @@
 from datetime import date as date_cls
+from datetime import timedelta
 
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
 
 from ..database import get_session
-from ..models import Attendance, Employee, LeaveRequest, PermissionRequest
+from ..models import (
+    Attendance,
+    Employee,
+    Holiday,
+    LeaveRequest,
+    PermissionRequest,
+)
 from ..schemas import ReviewRequest
 from ..security import ApiError, get_auth, require_admin
 from ..serializers import (
     attendance_payload,
     day_bounds,
     leave_payload,
+    month_bounds,
     now_local,
     permission_payload,
     today_local,
@@ -163,6 +171,175 @@ def summary(auth=Depends(get_auth), session: Session = Depends(get_session)):
             "today_attendances": [
                 _attendance_with_employee(row) for row in today_rows
             ],
+        },
+    }
+
+
+@router.get("/recap")
+def monthly_recap(
+    month: int | None = Query(None, ge=1, le=12),
+    year: int | None = Query(None, ge=2000, le=2100),
+    auth=Depends(get_auth),
+    session: Session = Depends(get_session),
+):
+    require_admin(auth, session)
+
+    today = today_local()
+    selected_month = month or today.month
+    selected_year = year or today.year
+    start_date = date_cls(selected_year, selected_month, 1)
+    start_dt, end_dt = month_bounds(start_date)
+    end_date = (end_dt - timedelta(days=1)).date()
+
+    holiday_dates = {
+        holiday.date
+        for holiday in session.scalars(
+            select(Holiday).where(
+                Holiday.date.is_not(None),
+                Holiday.date.between(start_date, end_date),
+            )
+        ).all()
+        if holiday.date is not None
+    }
+
+    working_days: list[date_cls] = []
+    cursor = start_date
+    while cursor <= end_date:
+        if cursor.weekday() < 5 and cursor not in holiday_dates:
+            working_days.append(cursor)
+        cursor += timedelta(days=1)
+    working_set = set(working_days)
+
+    employees = list(
+        session.scalars(
+            select(Employee)
+            .options(
+                selectinload(Employee.division),
+                selectinload(Employee.shift),
+            )
+            .where(Employee.is_active.is_(True))
+            .order_by(Employee.name)
+        ).all()
+    )
+
+    attendance_rows = list(
+        session.scalars(
+            select(Attendance).where(
+                Attendance.check_in >= start_dt,
+                Attendance.check_in < end_dt,
+            )
+        ).all()
+    )
+    attendance_by_employee: dict[int, list[Attendance]] = {}
+    for row in attendance_rows:
+        if row.employee_id is not None:
+            attendance_by_employee.setdefault(row.employee_id, []).append(row)
+
+    leave_rows = list(
+        session.scalars(
+            select(LeaveRequest).where(
+                LeaveRequest.status == "approved",
+                LeaveRequest.start_date <= end_date,
+                LeaveRequest.end_date >= start_date,
+            )
+        ).all()
+    )
+    permission_rows = list(
+        session.scalars(
+            select(PermissionRequest).where(
+                PermissionRequest.status == "approved",
+                PermissionRequest.date >= start_date,
+                PermissionRequest.date <= end_date,
+            )
+        ).all()
+    )
+
+    rows: list[dict] = []
+    for employee in employees:
+        employee_attendances = attendance_by_employee.get(employee.id, [])
+        present_dates = {
+            row.check_in.date() for row in employee_attendances if row.check_in
+        }
+        present_working_dates = present_dates & working_set
+        late_dates = {
+            row.check_in.date()
+            for row in employee_attendances
+            if row.check_in
+            and (
+                bool(row.is_late)
+                or (row.status or "").strip().lower() in {"terlambat", "late"}
+            )
+        }
+
+        leave_dates: set[date_cls] = set()
+        for leave in leave_rows:
+            if leave.employee_id != employee.id:
+                continue
+            first = max(leave.start_date, start_date)
+            last = min(leave.end_date, end_date)
+            day = first
+            while day <= last:
+                if day in working_set:
+                    leave_dates.add(day)
+                day += timedelta(days=1)
+
+        permission_dates = {
+            permission.date
+            for permission in permission_rows
+            if permission.employee_id == employee.id
+            and permission.date in working_set
+        }
+
+        covered_dates = present_working_dates | leave_dates | permission_dates
+        absent = len(working_set - covered_dates)
+        attendance_rate = (
+            round(len(present_working_dates) / len(working_set) * 100, 1)
+            if working_set
+            else 0.0
+        )
+
+        rows.append(
+            {
+                "employee": _employee_brief(employee),
+                "present": len(present_dates),
+                "present_working_days": len(present_working_dates),
+                "late": len(late_dates),
+                "leave": len(leave_dates),
+                "permission": len(permission_dates),
+                "absent": absent,
+                "late_minutes": sum(
+                    int(row.late_duration or 0) for row in employee_attendances
+                ),
+                "work_minutes": sum(
+                    int(row.work_duration or 0) for row in employee_attendances
+                ),
+                "attendance_rate": attendance_rate,
+            }
+        )
+
+    totals = {
+        "employees": len(rows),
+        "present": sum(row["present"] for row in rows),
+        "late": sum(row["late"] for row in rows),
+        "leave": sum(row["leave"] for row in rows),
+        "permission": sum(row["permission"] for row in rows),
+        "absent": sum(row["absent"] for row in rows),
+        "late_minutes": sum(row["late_minutes"] for row in rows),
+        "work_minutes": sum(row["work_minutes"] for row in rows),
+    }
+
+    return {
+        "success": True,
+        "data": {
+            "month": f"{selected_year:04d}-{selected_month:02d}",
+            "period": {
+                "start": start_date.isoformat(),
+                "end": end_date.isoformat(),
+            },
+            "working_days": len(working_days),
+            "holidays": sorted(day.isoformat() for day in holiday_dates),
+            "employees": rows,
+            "totals": totals,
         },
     }
 

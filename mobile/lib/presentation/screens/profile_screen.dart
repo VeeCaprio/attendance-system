@@ -4,6 +4,7 @@ import 'package:attendance_mobile/core/config/app_config.dart';
 import 'package:attendance_mobile/core/theme/app_theme.dart';
 import 'package:attendance_mobile/core/utils/formatters.dart';
 import 'package:attendance_mobile/providers/auth_provider.dart';
+import 'package:attendance_mobile/presentation/routes/app_routes.dart';
 import 'package:attendance_mobile/presentation/widgets/app_widgets.dart';
 
 class ProfileScreen extends StatelessWidget {
@@ -165,6 +166,22 @@ class ProfileScreen extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 22),
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton.icon(
+                        onPressed: () => Navigator.of(context)
+                            .pushNamed(AppRoutes.changePassword),
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size(0, 50),
+                          foregroundColor: AppColors.primary,
+                          side: const BorderSide(color: AppColors.border),
+                          backgroundColor: Colors.white,
+                        ),
+                        icon: const Icon(Icons.lock_reset_rounded, size: 19),
+                        label: const Text('Ganti Password'),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
                     SizedBox(
                       width: double.infinity,
                       child: ElevatedButton.icon(

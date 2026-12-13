@@ -72,15 +72,11 @@ class AdminPanelProvider extends PanelProvider
             ->group('ABSENSI')
             ->sort(4)
             ->url('/admin/shifts'),
-            NavigationItem::make('Riwayat Absensi')
-                ->icon('heroicon-o-clipboard-document-list')
-                ->group('ABSENSI')
-                ->url('/admin/attendances'),
-
             NavigationItem::make('Rekap Absensi')
                 ->icon('heroicon-o-document-chart-bar')
                 ->group('ABSENSI')
-                ->url('/admin/attendances'),
+                ->sort(5)
+                ->url('/admin/attendance-report'),
 
             NavigationItem::make('Pengajuan Cuti')
                 ->icon('heroicon-o-briefcase')
@@ -96,11 +92,6 @@ class AdminPanelProvider extends PanelProvider
                 ->icon('heroicon-o-document')
                 ->group('LAPORAN')
                 ->url('/admin/leave-requests'),
-
-            NavigationItem::make('Pengaturan')
-                ->icon('heroicon-o-cog-6-tooth')
-                ->group('PENGATURAN')
-                ->url('/admin'),
 
             NavigationItem::make('Audit Log')
                 ->icon('heroicon-o-shield-check')
