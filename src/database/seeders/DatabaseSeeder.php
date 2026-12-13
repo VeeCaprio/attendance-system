@@ -7,7 +7,6 @@ use App\Models\Employee;
 use App\Models\Division;
 use App\Models\Shift;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
@@ -29,7 +28,7 @@ class DatabaseSeeder extends Seeder
             ['name' => 'Shift Pagi'],
             [
                 'start_time'     => '08:00:00',
-                'end_time'       => '17:00:00',
+                'end_time'       => '16:00:00',
                 'late_tolerance' => 15,
             ]
         );
@@ -102,31 +101,15 @@ class DatabaseSeeder extends Seeder
             ],
         ];
 
-        $days = [
-            'Monday',
-            'Tuesday',
-            'Wednesday',
-            'Thursday',
-            'Friday',
-            'Saturday',
-            'Sunday',
-        ];
-
-        foreach ($days as $day) {
-            foreach ($shifts as $shift) {
-                DB::table('shifts')->updateOrInsert(
-                    [
-                        'name' => $shift['name'],
-                        'day_of_week' => $day,
-                    ],
-                    [
-                        'start_time' => $shift['start_time'],
-                        'end_time' => $shift['end_time'],
-                        'created_at' => now(),
-                        'updated_at' => now(),
-                    ]
-                );
-            }
+        foreach ($shifts as $item) {
+            Shift::updateOrCreate(
+                ['name' => $item['name']],
+                [
+                    'start_time' => $item['start_time'],
+                    'end_time' => $item['end_time'],
+                    'late_tolerance' => 15,
+                ]
+            );
         }
 
         $this->call([

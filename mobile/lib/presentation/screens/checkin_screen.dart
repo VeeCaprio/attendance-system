@@ -7,7 +7,11 @@ import 'package:image_picker/image_picker.dart';
 import 'package:attendance_mobile/core/config/app_config.dart';
 import 'package:attendance_mobile/core/theme/app_theme.dart';
 import 'package:attendance_mobile/core/utils/formatters.dart';
+import 'package:attendance_mobile/data/models/attendance_model.dart';
+import 'package:attendance_mobile/data/models/employee_model.dart';
+import 'package:attendance_mobile/data/models/shift_model.dart';
 import 'package:attendance_mobile/providers/attendance_provider.dart';
+import 'package:attendance_mobile/providers/auth_provider.dart';
 import 'package:attendance_mobile/presentation/routes/app_routes.dart';
 import 'package:attendance_mobile/presentation/widgets/app_widgets.dart';
 import 'package:fluttertoast/fluttertoast.dart';
@@ -24,6 +28,7 @@ class _CheckInScreenState extends State<CheckInScreen> {
   Position? _currentPosition;
   bool _isGettingLocation = false;
   bool _initializing = true;
+  int? _selectedShiftId;
 
   @override
   void initState() {
@@ -34,6 +39,17 @@ class _CheckInScreenState extends State<CheckInScreen> {
   Future<void> _loadToday() async {
     try {
       await context.read<AttendanceProvider>().loadAttendances();
+      if (!mounted) return;
+      final attendance = context.read<AttendanceProvider>();
+      final employee = context.read<AuthProvider>().employee;
+      final today = attendance.todayAttendance;
+      final activeShift = today == null
+          ? null
+          : attendance.shiftById(today.shiftId) ?? today.shift;
+      setState(() {
+        _selectedShiftId =
+            activeShift?.id ?? attendance.defaultShiftFor(employee)?.id;
+      });
     } finally {
       if (mounted) setState(() => _initializing = false);
     }
@@ -109,7 +125,7 @@ class _CheckInScreenState extends State<CheckInScreen> {
     }
   }
 
-  Future<void> _handleSubmit() async {
+  Future<void> _handleSubmit(int? shiftId) async {
     final attendance = context.read<AttendanceProvider>();
     final today = attendance.todayAttendance;
 
@@ -150,6 +166,7 @@ class _CheckInScreenState extends State<CheckInScreen> {
             latitude: _currentPosition!.latitude,
             longitude: _currentPosition!.longitude,
             photoPath: _photoFile!.path,
+            shiftId: shiftId,
           );
 
     if (!mounted) return;
@@ -181,10 +198,12 @@ class _CheckInScreenState extends State<CheckInScreen> {
   @override
   Widget build(BuildContext context) {
     final attendance = context.watch<AttendanceProvider>();
+    final employee = context.watch<AuthProvider>().employee;
     final today = attendance.todayAttendance;
     final isCheckOut =
         today != null && today.checkIn != null && today.checkOut == null;
     final isCompleted = today != null && today.checkOut != null;
+    final selectedShift = _resolveShift(attendance, employee, today);
 
     if (_initializing) {
       return Scaffold(
@@ -200,8 +219,15 @@ class _CheckInScreenState extends State<CheckInScreen> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(18, 8, 18, 28),
         children: [
-          _heroCard(isCheckOut, isCompleted, today),
+          _heroCard(isCheckOut, isCompleted, today, selectedShift),
           const SizedBox(height: 16),
+          _shiftCard(
+            attendance,
+            employee,
+            selectedShift,
+            locked: today != null,
+          ),
+          const SizedBox(height: 14),
           AppCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -448,10 +474,11 @@ class _CheckInScreenState extends State<CheckInScreen> {
             SizedBox(
               width: double.infinity,
               child: ElevatedButton.icon(
-                onPressed: attendance.isLoading ? null : _handleSubmit,
+                onPressed: attendance.isLoading
+                    ? null
+                    : () => _handleSubmit(selectedShift?.id),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor:
-                      isCheckOut ? AppColors.red : AppColors.green,
+                  backgroundColor: isCheckOut ? AppColors.red : AppColors.green,
                   minimumSize: const Size(0, 54),
                 ),
                 icon: attendance.isLoading
@@ -484,10 +511,261 @@ class _CheckInScreenState extends State<CheckInScreen> {
     );
   }
 
+  ShiftModel? _resolveShift(
+    AttendanceProvider attendance,
+    EmployeeModel? employee,
+    AttendanceModel? today,
+  ) {
+    if (today != null) {
+      final active = attendance.shiftById(today.shiftId) ?? today.shift;
+      if (active != null) return active;
+    }
+    return attendance.shiftById(_selectedShiftId) ??
+        attendance.defaultShiftFor(employee);
+  }
+
+  Widget _shiftCard(
+    AttendanceProvider attendance,
+    EmployeeModel? employee,
+    ShiftModel? selected, {
+    required bool locked,
+  }) {
+    final defaultShift = attendance.defaultShiftFor(employee);
+
+    return AppCard(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              _iconBox(
+                locked ? Icons.lock_clock_rounded : Icons.badge_outlined,
+                locked ? AppColors.green : AppColors.primary,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Shift Kerja',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      locked
+                          ? 'Shift terkunci karena absensi hari ini sudah dimulai.'
+                          : 'Pilih shift sesuai jadwal. Shift default Anda ditandai.',
+                      style: const TextStyle(
+                        fontSize: 11.5,
+                        height: 1.35,
+                        color: AppColors.textMuted,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          if (attendance.shifts.isEmpty)
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF8FAFC),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: AppColors.border),
+              ),
+              child: const Text(
+                'Daftar shift belum tersedia. Muat ulang halaman beranda untuk mencoba lagi.',
+                style: TextStyle(fontSize: 11.5, color: AppColors.textMuted),
+              ),
+            )
+          else
+            ...attendance.shifts.map(
+              (shift) => Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: _shiftOption(
+                  shift: shift,
+                  selected: selected?.id == shift.id,
+                  isDefault: defaultShift?.id == shift.id,
+                  locked: locked,
+                  onTap: () => setState(() => _selectedShiftId = shift.id),
+                ),
+              ),
+            ),
+          if (locked && selected != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.info_outline_rounded,
+                    size: 14,
+                    color: AppColors.textMuted,
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      'Absensi tercatat pada ${selected.name} (${selected.displayRange}).',
+                      style: const TextStyle(
+                        fontSize: 10.5,
+                        color: AppColors.textMuted,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _shiftOption({
+    required ShiftModel shift,
+    required bool selected,
+    required bool isDefault,
+    required bool locked,
+    required VoidCallback onTap,
+  }) {
+    final color = _shiftColor(shift);
+    return InkWell(
+      onTap: locked ? null : onTap,
+      borderRadius: BorderRadius.circular(14),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        curve: Curves.easeOut,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+        decoration: BoxDecoration(
+          color: selected ? color.withOpacity(0.08) : const Color(0xFFF8FAFC),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+            color: selected ? color.withOpacity(0.7) : AppColors.border,
+            width: selected ? 1.5 : 1,
+          ),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                color: color.withOpacity(0.14),
+                borderRadius: BorderRadius.circular(11),
+              ),
+              child: Icon(_shiftIcon(shift), size: 19, color: color),
+            ),
+            const SizedBox(width: 11),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 4,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text(
+                        shift.shortName,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                      if (isDefault) _miniBadge('Default', AppColors.primary),
+                      if (shift.isOvernight)
+                        _miniBadge('+1 hari', const Color(0xFF6D28D9)),
+                    ],
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    '${shift.startLabel} - ${shift.endLabel}',
+                    style: const TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.textMuted,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            Icon(
+              locked
+                  ? Icons.lock_rounded
+                  : selected
+                      ? Icons.check_circle_rounded
+                      : Icons.radio_button_unchecked_rounded,
+              size: 21,
+              color: locked
+                  ? AppColors.textMuted
+                  : selected
+                      ? color
+                      : AppColors.textMuted.withOpacity(0.65),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _miniBadge(String label, Color color) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.12),
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          fontSize: 8.5,
+          fontWeight: FontWeight.w800,
+          color: color,
+        ),
+      ),
+    );
+  }
+
+  Color _shiftColor(ShiftModel shift) {
+    switch (shift.shortName.toLowerCase()) {
+      case 'pagi':
+        return const Color(0xFFF59E0B);
+      case 'siang':
+        return const Color(0xFF2563EB);
+      case 'malam':
+        return const Color(0xFF6D28D9);
+      default:
+        return AppColors.primary;
+    }
+  }
+
+  IconData _shiftIcon(ShiftModel shift) {
+    switch (shift.shortName.toLowerCase()) {
+      case 'pagi':
+        return Icons.wb_twilight_rounded;
+      case 'siang':
+        return Icons.wb_sunny_rounded;
+      case 'malam':
+        return Icons.nightlight_round;
+      default:
+        return Icons.schedule_rounded;
+    }
+  }
+
   Widget _heroCard(
     bool isCheckOut,
     bool isCompleted,
-    dynamic today,
+    AttendanceModel? today,
+    ShiftModel? shift,
   ) {
     final colors = isCheckOut
         ? const [Color(0xFF7F1D1D), Color(0xFFDC2626)]
@@ -586,6 +864,11 @@ class _CheckInScreenState extends State<CheckInScreen> {
                     DateFormat('EEEE, dd MMM yyyy', 'id_ID')
                         .format(DateTime.now()),
                   ),
+                  if (shift != null)
+                    _heroChip(
+                      Icons.schedule_rounded,
+                      '${shift.shortName} • ${shift.rangeLabel}',
+                    ),
                   if (isCheckOut || isCompleted)
                     _heroChip(
                       Icons.login_rounded,

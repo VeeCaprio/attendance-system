@@ -1,20 +1,47 @@
 import 'package:flutter/foundation.dart';
 import 'package:attendance_mobile/core/network/api_exception.dart';
 import 'package:attendance_mobile/data/models/attendance_model.dart';
+import 'package:attendance_mobile/data/models/employee_model.dart';
+import 'package:attendance_mobile/data/models/shift_model.dart';
 import 'package:attendance_mobile/data/repositories/attendance_repository.dart';
 
 class AttendanceProvider extends ChangeNotifier {
   final AttendanceRepository _repository = AttendanceRepository();
 
   List<AttendanceModel> _attendances = [];
+  List<ShiftModel> _shifts = [];
   bool _isLoading = false;
   String? _error;
   AttendanceModel? _todayAttendance;
 
   List<AttendanceModel> get attendances => _attendances;
+  List<ShiftModel> get shifts => _shifts;
   bool get isLoading => _isLoading;
   String? get error => _error;
   AttendanceModel? get todayAttendance => _todayAttendance;
+
+  ShiftModel? shiftById(int? id) {
+    if (id == null) return null;
+    for (final shift in _shifts) {
+      if (shift.id == id) return shift;
+    }
+    return null;
+  }
+
+  /// Shift default karyawan: berdasarkan `shift_id`, lalu nama shift, dan
+  /// terakhir shift pertama yang tersedia sebagai fallback.
+  ShiftModel? defaultShiftFor(EmployeeModel? employee) {
+    final byId = shiftById(employee?.shiftId);
+    if (byId != null) return byId;
+
+    final shiftName = employee?.shiftName;
+    if (shiftName != null && shiftName.isNotEmpty) {
+      for (final shift in _shifts) {
+        if (shift.name == shiftName) return shift;
+      }
+    }
+    return _shifts.isEmpty ? null : _shifts.first;
+  }
 
   Future<void> loadAttendances() async {
     _isLoading = true;
@@ -30,6 +57,14 @@ class AttendanceProvider extends ChangeNotifier {
       _error = e is ApiException ? e.message : e.toString();
     }
 
+    // Daftar shift bukan data kritis untuk riwayat. Jika gagal dimuat,
+    // pertahankan daftar lama agar absensi tetap bisa ditampilkan.
+    try {
+      _shifts = await _repository.getShifts();
+    } catch (_) {
+      // Diamkan kegagalan shift; pengguna tetap dapat melihat riwayat.
+    }
+
     _isLoading = false;
     notifyListeners();
   }
@@ -39,6 +74,7 @@ class AttendanceProvider extends ChangeNotifier {
     required double latitude,
     required double longitude,
     required String photoPath,
+    int? shiftId,
     String? notes,
   }) async {
     _isLoading = true;
@@ -51,6 +87,7 @@ class AttendanceProvider extends ChangeNotifier {
         latitude: latitude,
         longitude: longitude,
         photoPath: photoPath,
+        shiftId: shiftId,
         notes: notes,
       );
       _attendances.insert(0, attendance);

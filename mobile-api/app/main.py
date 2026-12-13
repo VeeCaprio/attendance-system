@@ -8,7 +8,15 @@ from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from .config import STORAGE_DIR
-from .routers import admin, announcements, attendances, auth, dashboard, requests
+from .routers import (
+    admin,
+    announcements,
+    attendances,
+    auth,
+    dashboard,
+    requests,
+    shifts,
+)
 from .security import ApiError
 
 API_PREFIX = "/api/mobile/v1"
@@ -71,6 +79,7 @@ app.mount("/storage", StaticFiles(directory=str(storage)), name="storage")
 app.include_router(auth.router, prefix=API_PREFIX)
 app.include_router(dashboard.router, prefix=API_PREFIX)
 app.include_router(attendances.router, prefix=API_PREFIX)
+app.include_router(shifts.router, prefix=API_PREFIX)
 app.include_router(requests.router, prefix=API_PREFIX)
 app.include_router(announcements.router, prefix=API_PREFIX)
 app.include_router(admin.router, prefix=API_PREFIX)

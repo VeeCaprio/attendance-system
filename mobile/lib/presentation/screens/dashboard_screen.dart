@@ -5,6 +5,7 @@ import 'package:attendance_mobile/core/config/app_config.dart';
 import 'package:attendance_mobile/core/theme/app_theme.dart';
 import 'package:attendance_mobile/core/utils/formatters.dart';
 import 'package:attendance_mobile/data/models/attendance_model.dart';
+import 'package:attendance_mobile/data/models/shift_model.dart';
 import 'package:attendance_mobile/providers/attendance_provider.dart';
 import 'package:attendance_mobile/providers/auth_provider.dart';
 import 'package:attendance_mobile/providers/request_provider.dart';
@@ -36,6 +37,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         builder: (context, auth, attendance, request, child) {
           final employee = auth.employee;
           final today = attendance.todayAttendance;
+          final defaultShift = attendance.defaultShiftFor(employee);
           final present = attendance.attendances
               .where((item) => item.status == 'hadir')
               .length;
@@ -122,10 +124,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                   Icons.work_outline_rounded,
                                   employee!.divisionName!,
                                 ),
-                              if (employee?.shiftName != null)
+                              if (employee?.shiftName != null ||
+                                  defaultShift != null)
                                 _headerChip(
                                   Icons.schedule_rounded,
-                                  employee!.shiftName!,
+                                  defaultShift == null
+                                      ? employee!.shiftName!
+                                      : 'Shift ${defaultShift.shortName} • '
+                                          '${defaultShift.rangeLabel}',
                                 ),
                             ],
                           ),
@@ -139,7 +145,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _todayCard(context, attendance, today),
+                      _todayCard(context, attendance, today, defaultShift),
                       const SizedBox(height: 18),
                       Row(
                         children: [
@@ -497,9 +503,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
     BuildContext context,
     AttendanceProvider attendance,
     AttendanceModel? today,
+    ShiftModel? defaultShift,
   ) {
     final isCompleted = today?.checkOut != null;
     final isCheckOut = today?.checkIn != null && today?.checkOut == null;
+    final activeShift = today?.shift ?? defaultShift;
 
     return AppCard(
       padding: const EdgeInsets.all(18),
@@ -544,7 +552,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
               icon: Icons.warning_amber_rounded,
             ),
           ],
-          const SizedBox(height: 16),
+          const SizedBox(height: 14),
+          if (activeShift != null) ...[
+            _shiftBanner(activeShift, scheduledOnly: today == null),
+            const SizedBox(height: 12),
+          ],
           Container(
             padding: const EdgeInsets.symmetric(vertical: 14),
             decoration: BoxDecoration(
@@ -629,6 +641,39 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ),
               ),
             ),
+        ],
+      ),
+    );
+  }
+
+  Widget _shiftBanner(ShiftModel shift, {required bool scheduledOnly}) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: AppColors.primary.withOpacity(0.06),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.primary.withOpacity(0.12)),
+      ),
+      child: Row(
+        children: [
+          const Icon(
+            Icons.schedule_rounded,
+            size: 16,
+            color: AppColors.primary,
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              '${scheduledOnly ? 'Jadwal' : 'Shift'}: ${shift.shortName} • '
+              '${shift.displayRange}',
+              style: const TextStyle(
+                fontSize: 11.5,
+                fontWeight: FontWeight.w700,
+                color: AppColors.primary,
+              ),
+            ),
+          ),
         ],
       ),
     );
@@ -738,7 +783,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ),
                 const SizedBox(height: 3),
                 Text(
-                  'Shift ${attendance.shiftName ?? '-'}',
+                  attendance.shiftName == null
+                      ? 'Shift -'
+                      : 'Shift ${attendance.shiftName} • '
+                          '${attendance.shift?.rangeLabel ?? '-'}',
                   style: const TextStyle(
                     fontSize: 11,
                     color: AppColors.textMuted,

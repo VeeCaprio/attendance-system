@@ -1,8 +1,11 @@
+import 'package:attendance_mobile/data/models/shift_model.dart';
+
 class AttendanceModel {
   final int id;
   final int employeeId;
   final int? shiftId;
   final String? shiftName;
+  final ShiftModel? shift;
   final String date;
   final String? checkIn;
   final String? checkOut;
@@ -22,6 +25,7 @@ class AttendanceModel {
     required this.employeeId,
     this.shiftId,
     this.shiftName,
+    this.shift,
     required this.date,
     this.checkIn,
     this.checkOut,
@@ -39,13 +43,18 @@ class AttendanceModel {
 
   factory AttendanceModel.fromJson(Map<String, dynamic> json) {
     final employee = json['employee'];
+    final shiftJson = json['shift'];
     return AttendanceModel(
       id: json['id'] ?? 0,
       employeeId: json['employee_id'] ?? 0,
-      shiftId: json['shift_id'],
-      shiftName: json['shift'] is Map
-          ? json['shift']['name']
-          : (json['shift'] ?? json['shift_name']),
+      shiftId: (json['shift_id'] as num?)?.toInt() ??
+          (shiftJson is Map ? (shiftJson['id'] as num?)?.toInt() : null),
+      shiftName: shiftJson is Map
+          ? shiftJson['name']
+          : (shiftJson ?? json['shift_name']),
+      shift: shiftJson is Map
+          ? ShiftModel.fromJson(Map<String, dynamic>.from(shiftJson))
+          : null,
       date: json['date'] ?? '',
       checkIn: json['check_in'],
       checkOut: json['check_out'],
@@ -61,6 +70,10 @@ class AttendanceModel {
       updatedAt: json['updated_at'],
     );
   }
+
+  /// Rentang jam shift siap tampil, misalnya `08:00 - 16:00`,
+  /// atau `21:00 - 05:00 (+1 hari)` untuk shift malam.
+  String get shiftRangeLabel => shift?.displayRange ?? '-';
 
   Map<String, dynamic> toJson() {
     return {

@@ -27,8 +27,7 @@ class _AdminAttendanceScreenState extends State<AdminAttendanceScreen> {
     });
   }
 
-  String get _dateParam =>
-      '${_selectedDate.year.toString().padLeft(4, '0')}-'
+  String get _dateParam => '${_selectedDate.year.toString().padLeft(4, '0')}-'
       '${_selectedDate.month.toString().padLeft(2, '0')}-'
       '${_selectedDate.day.toString().padLeft(2, '0')}';
 
@@ -73,14 +72,11 @@ class _AdminAttendanceScreenState extends State<AdminAttendanceScreen> {
             );
           }
 
-          final present = admin.attendances
-              .where((item) => item.status == 'hadir')
-              .length;
-          final late =
-              admin.attendances.where((item) => item.isLate).length;
-          final completed = admin.attendances
-              .where((item) => item.checkOut != null)
-              .length;
+          final present =
+              admin.attendances.where((item) => item.status == 'hadir').length;
+          final late = admin.attendances.where((item) => item.isLate).length;
+          final completed =
+              admin.attendances.where((item) => item.checkOut != null).length;
 
           return RefreshIndicator(
             onRefresh: _load,
@@ -255,7 +251,10 @@ class _AdminAttendanceScreenState extends State<AdminAttendanceScreen> {
     final name = attendance.employeeName ?? 'Karyawan';
     final subtitle = [
       if (attendance.employeeDivision != null) attendance.employeeDivision!,
-      if (attendance.shiftName != null) attendance.shiftName!,
+      if (attendance.shiftName != null)
+        attendance.shift == null
+            ? attendance.shiftName!
+            : '${attendance.shiftName} (${attendance.shift!.rangeLabel})',
     ].join(' • ');
 
     return AppCard(
@@ -413,17 +412,17 @@ class _AdminAttendanceScreenState extends State<AdminAttendanceScreen> {
                   const SizedBox(height: 12),
                   ClipRRect(
                     borderRadius: BorderRadius.circular(14),
-                    child: attendance.photo != null &&
-                            attendance.photo!.isNotEmpty
-                        ? Image.network(
-                            '${AppConstants.baseUrl}/storage/${attendance.photo}',
-                            width: double.infinity,
-                            height: 320,
-                            fit: BoxFit.cover,
-                            errorBuilder: (context, error, stackTrace) =>
-                                _photoFallback(),
-                          )
-                        : _photoFallback(),
+                    child:
+                        attendance.photo != null && attendance.photo!.isNotEmpty
+                            ? Image.network(
+                                '${AppConstants.baseUrl}/storage/${attendance.photo}',
+                                width: double.infinity,
+                                height: 320,
+                                fit: BoxFit.cover,
+                                errorBuilder: (context, error, stackTrace) =>
+                                    _photoFallback(),
+                              )
+                            : _photoFallback(),
                   ),
                   const SizedBox(height: 12),
                   Wrap(
@@ -438,7 +437,10 @@ class _AdminAttendanceScreenState extends State<AdminAttendanceScreen> {
                       ),
                       if (attendance.shiftName != null)
                         StatusPill(
-                          label: attendance.shiftName!,
+                          label: attendance.shift == null
+                              ? attendance.shiftName!
+                              : '${attendance.shiftName} • '
+                                  '${attendance.shift!.rangeLabel}',
                           color: AppColors.primary,
                         ),
                       if (attendance.workDuration != null)

@@ -382,7 +382,12 @@ class _AttendanceHistoryScreenState extends State<AttendanceHistoryScreen> {
                 ),
                 const SizedBox(height: 3),
                 Text(
-                  'Shift ${attendance.shiftName ?? '-'}',
+                  attendance.shiftName == null
+                      ? 'Shift -'
+                      : 'Shift ${attendance.shiftName} • '
+                          '${attendance.shift?.rangeLabel ?? '-'}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     fontSize: 11,
                     color: AppColors.textMuted,

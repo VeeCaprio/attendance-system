@@ -131,6 +131,22 @@ antar-perangkat.
 - Jika ganti IP komputer atau jaringan, build ulang APK dengan alamat baru.
   Alamat API tidak lagi di-hardcode di source code.
 
+### Shift kerja
+
+Sistem memakai tiga shift profesional:
+
+| Shift | Jam | Toleransi telat |
+|---|---|---|
+| Pagi | 08:00 - 16:00 | 15 menit |
+| Siang | 13:00 - 21:00 | 15 menit |
+| Malam | 21:00 - 05:00 (+1 hari) | 15 menit |
+
+- Setiap karyawan punya shift default yang diatur admin di panel.
+- Saat check-in, karyawan dapat memilih shift lain bila jadwalnya berbeda.
+- Setelah check-in, shift terkunci mengikuti data absensi agar riwayat konsisten.
+- Shift malam dihitung melewati tengah malam dan check-out tetap dikenali
+  hingga 16 jam setelah check-in.
+
 ### Menjalankan server setelah laptop menyala
 
 Aplikasi di HP tetap bisa dibuka tanpa Flutter, tetapi **server API harus
@@ -279,6 +295,18 @@ python3 mobile-api/tests/api_negative_test.py
 
 Total skenario saat ini: 41. Hasil yang diharapkan: semua `PASS`.
 
+### Uji kontrak shift API
+
+Skrip ini memastikan tiga shift tersedia beserta jam dan toleransinya, serta
+objek shift ikut pada riwayat, absensi hari ini, dan monitor admin.
+
+```bash
+cd /root/perkuliahan/attendance-system
+python3 mobile-api/tests/api_shift_test.py
+```
+
+Total skenario saat ini: 22. Hasil yang diharapkan: semua `PASS`.
+
 ## 5. Alur manual yang wajib dicek sebelum demo
 
 1. Login karyawan.
@@ -292,6 +320,9 @@ Total skenario saat ini: 41. Hasil yang diharapkan: semua `PASS`.
 7. Buka detail pengajuan dan pastikan waktu proses tampil.
 8. Cek Riwayat Absensi dan pastikan filter status berjalan.
 9. Cek attendance lama `id=3` beserta fotonya masih bisa diakses.
+10. Buka Check-In, pastikan tiga shift (Pagi, Siang, Malam) tampil, pilih satu,
+    lalu pastikan shift terkunci saat check-out.
+11. Buka detail absensi dan pastikan nama shift beserta jamnya tampil.
 
 ## 6. Troubleshooting
 

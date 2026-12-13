@@ -2,9 +2,23 @@ import 'package:attendance_mobile/core/network/api_client.dart';
 import 'package:attendance_mobile/core/network/base_repository.dart';
 import 'package:attendance_mobile/core/constants/app_constants.dart';
 import 'package:attendance_mobile/data/models/attendance_model.dart';
+import 'package:attendance_mobile/data/models/shift_model.dart';
 import 'package:dio/dio.dart';
 
 class AttendanceRepository {
+  Future<List<ShiftModel>> getShifts() async {
+    try {
+      final response = await ApiClient.dio.get(AppConstants.shifts);
+      final data = BaseRepository.handleResponse(response);
+      final list = data['data'] ?? const [];
+      return (list as List)
+          .map((e) => ShiftModel.fromJson(Map<String, dynamic>.from(e)))
+          .toList();
+    } on DioException catch (e) {
+      throw BaseRepository.handleError(e);
+    }
+  }
+
   Future<List<AttendanceModel>> getMyAttendances() async {
     try {
       final response = await ApiClient.dio.get(AppConstants.attendances);
@@ -33,6 +47,7 @@ class AttendanceRepository {
     required double latitude,
     required double longitude,
     required String photoPath,
+    int? shiftId,
     String? notes,
   }) async {
     try {
@@ -45,6 +60,7 @@ class AttendanceRepository {
           filename: 'checkin_${DateTime.now().millisecondsSinceEpoch}.jpg',
         ),
         'notes': notes,
+        if (shiftId != null) 'shift_id': shiftId,
         'check_in': DateTime.now().toIso8601String(),
       });
       final response = await ApiClient.dio.post(

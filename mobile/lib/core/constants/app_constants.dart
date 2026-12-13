@@ -25,6 +25,9 @@ class AppConstants {
   static const String checkOut = '$apiVersion/attendances/check-out';
   static String attendanceDetail(int id) => '$attendances/$id';
 
+  // Endpoint Shift Kerja
+  static const String shifts = '$apiVersion/shifts';
+
   // Endpoint Leave Requests
   static const String leaveRequests = '$apiVersion/leave-requests';
   static String leaveRequestDetail(int id) => '$leaveRequests/$id';

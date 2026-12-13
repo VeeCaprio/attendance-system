@@ -30,7 +30,6 @@ class PermanentBaseSeeder extends Seeder
         $shiftPagi = Shift::updateOrCreate(
             ['name' => 'Shift Pagi'],
             [
-                'day_of_week' => 'Monday',
                 'start_time' => '08:00:00',
                 'end_time' => '16:00:00',
                 'late_tolerance' => 15,
@@ -40,7 +39,6 @@ class PermanentBaseSeeder extends Seeder
         Shift::updateOrCreate(
             ['name' => 'Shift Siang'],
             [
-                'day_of_week' => 'Monday',
                 'start_time' => '13:00:00',
                 'end_time' => '21:00:00',
                 'late_tolerance' => 15,
@@ -50,7 +48,6 @@ class PermanentBaseSeeder extends Seeder
         Shift::updateOrCreate(
             ['name' => 'Shift Malam'],
             [
-                'day_of_week' => 'Monday',
                 'start_time' => '21:00:00',
                 'end_time' => '05:00:00',
                 'late_tolerance' => 15,

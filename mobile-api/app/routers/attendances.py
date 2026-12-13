@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session, selectinload
 
 from ..config import STORAGE_DIR
 from ..database import get_session
-from ..models import Attendance, Employee
+from ..models import Attendance, Employee, Shift
 from ..security import ApiError, get_auth
 from ..serializers import (
     attendance_payload,
@@ -21,6 +21,11 @@ from ..serializers import (
 router = APIRouter(prefix="/attendances", tags=["Attendances"])
 
 ALLOWED_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp"}
+
+# Absensi yang belum check-out dianggap aktif maksimal 16 jam.
+# Shift terpanjang adalah 8 jam, sehingga absensi lama yang terlupakan
+# tidak akan mengunci karyawan selamanya.
+ACTIVE_ATTENDANCE_HOURS = 16
 
 
 def _employee_or_404(auth) -> Employee:
@@ -44,7 +49,9 @@ async def _store_photo(photo: UploadFile | None) -> str | None:
     return f"attendances/{filename}"
 
 
-def _today_attendance(session: Session, employee_id: int) -> Attendance | None:
+def _calendar_day_attendance(
+    session: Session, employee_id: int
+) -> Attendance | None:
     today = today_local()
     start, end = day_bounds(today)
     return session.scalar(
@@ -56,6 +63,31 @@ def _today_attendance(session: Session, employee_id: int) -> Attendance | None:
             Attendance.check_in < end,
         )
         .order_by(Attendance.id.desc())
+    )
+
+
+def _active_attendance(
+    session: Session, employee_id: int
+) -> Attendance | None:
+    cutoff = now_local() - timedelta(hours=ACTIVE_ATTENDANCE_HOURS)
+    return session.scalar(
+        select(Attendance)
+        .options(selectinload(Attendance.shift))
+        .where(
+            Attendance.employee_id == employee_id,
+            Attendance.check_out.is_(None),
+            Attendance.check_in >= cutoff,
+        )
+        .order_by(Attendance.check_in.desc(), Attendance.id.desc())
+        .limit(1)
+    )
+
+
+def _current_attendance(
+    session: Session, employee_id: int
+) -> Attendance | None:
+    return _active_attendance(session, employee_id) or _calendar_day_attendance(
+        session, employee_id
     )
 
 
@@ -99,26 +131,10 @@ def index(
 @router.get("/today")
 def today(auth=Depends(get_auth), session: Session = Depends(get_session)):
     employee = _employee_or_404(auth)
-    attendance = _today_attendance(session, employee.id)
+    attendance = _current_attendance(session, employee.id)
     return {
         "success": True,
-        "data": (
-            {
-                "id": attendance.id,
-                "date": attendance.check_in.date().isoformat()
-                if attendance.check_in
-                else None,
-                "check_in": iso_utc(attendance.check_in),
-                "check_out": iso_utc(attendance.check_out),
-                "status": attendance.status,
-                "is_late": bool(attendance.is_late),
-                "late_duration": attendance.late_duration,
-                "work_duration": attendance.work_duration,
-                "shift": attendance.shift.name if attendance.shift else None,
-            }
-            if attendance
-            else None
-        ),
+        "data": attendance_payload(attendance) if attendance else None,
     }
 
 
@@ -128,13 +144,27 @@ async def check_in(
     latitude: float | None = Form(None),
     longitude: float | None = Form(None),
     notes: str | None = Form(None),
+    shift_id: int | None = Form(None),
     check_in: str | None = Form(None),
     photo: UploadFile | None = File(None),
     auth=Depends(get_auth),
     session: Session = Depends(get_session),
 ):
     employee = _employee_or_404(auth)
-    existing = _today_attendance(session, employee.id)
+
+    active = _active_attendance(session, employee.id)
+    if active is not None:
+        raise ApiError(
+            409,
+            "Anda masih memiliki absensi yang belum check-out.",
+            {
+                "check_in": iso_utc(active.check_in),
+                "status": active.status,
+                "is_late": bool(active.is_late),
+            },
+        )
+
+    existing = _calendar_day_attendance(session, employee.id)
     if existing is not None:
         raise ApiError(
             409,
@@ -146,13 +176,22 @@ async def check_in(
             },
         )
 
-    now = now_local()
     shift = employee.shift
+    if shift_id is not None:
+        shift = session.get(Shift, shift_id)
+        if shift is None:
+            raise ApiError(422, "Shift tidak ditemukan.")
+
+    now = now_local()
     is_late = False
     late_duration = 0
     if shift is not None:
-        start_time = datetime.combine(now.date(), shift.start_time)
-        late_limit = start_time + timedelta(minutes=shift.late_tolerance or 0)
+        shift_start = datetime.combine(now.date(), shift.start_time)
+        # Shift malam yang dimulai kemarin tetap dihitung dari jam mulai
+        # kemarin ketika check-in dilakukan setelah tengah malam.
+        if shift.end_time <= shift.start_time and now.time() < shift.end_time:
+            shift_start -= timedelta(days=1)
+        late_limit = shift_start + timedelta(minutes=shift.late_tolerance or 0)
         if now > late_limit:
             is_late = True
             late_duration = max(int((now - late_limit).total_seconds() // 60), 0)
@@ -196,11 +235,12 @@ async def check_out(
     session: Session = Depends(get_session),
 ):
     employee = _employee_or_404(auth)
-    attendance = _today_attendance(session, employee.id)
+    attendance = _active_attendance(session, employee.id)
     if attendance is None:
+        existing = _calendar_day_attendance(session, employee.id)
+        if existing is not None and existing.check_out is not None:
+            raise ApiError(409, "Anda sudah check-out hari ini.")
         raise ApiError(400, "Anda belum check-in hari ini.")
-    if attendance.check_out is not None:
-        raise ApiError(409, "Anda sudah check-out hari ini.")
 
     now = now_local()
     work_duration = (

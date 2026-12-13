@@ -16,7 +16,6 @@ class ShiftSeeder extends Seeder
             [
                 'start_time' => '08:00:00',
                 'end_time' => '16:00:00',
-                'day_of_week' => 'Senin-Minggu',
                 'late_tolerance' => 15,
             ]
         );
@@ -29,7 +28,6 @@ class ShiftSeeder extends Seeder
             [
                 'start_time' => '13:00:00',
                 'end_time' => '21:00:00',
-                'day_of_week' => 'Senin-Minggu',
                 'late_tolerance' => 15,
             ]
         );
@@ -42,7 +40,6 @@ class ShiftSeeder extends Seeder
             [
                 'start_time' => '21:00:00',
                 'end_time' => '05:00:00',
-                'day_of_week' => 'Senin-Minggu',
                 'late_tolerance' => 15,
             ]
         );

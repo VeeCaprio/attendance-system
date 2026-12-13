@@ -193,6 +193,14 @@ class _AttendanceDetailScreenState extends State<AttendanceDetailScreen> {
               ),
               const Divider(height: 1),
               InfoRow(
+                icon: Icons.schedule_rounded,
+                label: 'Jam Shift',
+                value: attendance.shift == null
+                    ? '-'
+                    : attendance.shift!.displayRange,
+              ),
+              const Divider(height: 1),
+              InfoRow(
                 icon: Icons.timer_outlined,
                 label: 'Durasi Kerja',
                 value: attendance.workDuration != null
@@ -206,9 +214,8 @@ class _AttendanceDetailScreenState extends State<AttendanceDetailScreen> {
                 value: attendance.isLate
                     ? '${attendance.lateDuration ?? 0} menit'
                     : 'Tidak terlambat',
-                iconColor: attendance.isLate
-                    ? AppColors.amber
-                    : AppColors.green,
+                iconColor:
+                    attendance.isLate ? AppColors.amber : AppColors.green,
               ),
               const Divider(height: 1),
               InfoRow(
