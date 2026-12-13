@@ -1,16 +1,29 @@
-# attendance_mobile
+# Absensi Mobile
 
-A new Flutter project.
+Aplikasi Flutter untuk karyawan dan admin. Kedua APK memakai satu codebase
+dengan flavor terpisah:
 
-## Getting Started
+- `employee` → `app-employee-release.apk`
+- `admin` → `app-admin-release.apk`
 
-This project is a starting point for a Flutter application.
+Panduan lengkap menjalankan backend, build APK, testing, backup, dan
+troubleshooting ada di [`../docs/MOBILE.md`](../docs/MOBILE.md).
 
-A few resources to get you started if this is your first Flutter project:
+## Quick start
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+```bash
+flutter pub get
+flutter analyze
+flutter test
+flutter build apk --release --flavor employee
+flutter build apk --release --flavor admin
+```
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+Install APK:
+
+```bash
+adb install -r build/app/outputs/flutter-apk/app-employee-release.apk
+adb install -r build/app/outputs/flutter-apk/app-admin-release.apk
+```
+
+API default untuk emulator: `http://10.0.2.2:8000`.

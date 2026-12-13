@@ -1,3 +1,10 @@
+# Sistem Absensi Karyawan
+
+Panduan operasional aplikasi mobile, API, build APK, testing, dan backup:
+[docs/MOBILE.md](docs/MOBILE.md).
+
+---
+
 ## 📊 GitHub Repository Stats
 
 | 📈 Metric                      | 🔢 Value |

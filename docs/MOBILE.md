@@ -1,0 +1,228 @@
+# Panduan Operasional Sistem Absensi Mobile
+
+Dokumen ini menjelaskan cara menjalankan, membangun, menguji, dan merawat
+aplikasi absensi setelah alur pengajuan cuti/izin disambungkan end-to-end.
+
+## Arsitektur
+
+| Komponen | Teknologi | Lokasi | Port |
+|---|---|---|---|
+| Panel admin web | Laravel + Filament | `src/` | `80` / `443` |
+| API mobile | FastAPI + SQLAlchemy | `mobile-api/` | `8000` |
+| Aplikasi karyawan | Flutter flavor `employee` | `mobile/` | - |
+| Aplikasi admin | Flutter flavor `admin` | `mobile/` | - |
+| Database | MariaDB 10.11 | `db/data/` | `13306` (host) |
+
+Data penting yang tidak boleh dihapus sembarangan:
+
+- Database: `db/data/`
+- Foto absensi: `src/storage/app/public/attendances/`
+- Attendance lama `id=3` beserta fotonya harus tetap dipertahankan.
+
+## 1. Menjalankan backend
+
+Dari root repository:
+
+```bash
+docker compose up -d --build
+docker compose ps
+```
+
+Pastikan semua container sehat:
+
+```bash
+curl http://localhost:8000/health
+# {"status":"ok"}
+```
+
+Alamat yang dipakai:
+
+- Panel web: `http://localhost`
+- Dokumentasi API: `http://localhost:8000/docs`
+- API mobile dari host: `http://localhost:8000/api/mobile/v1`
+- API mobile dari emulator Android: `http://10.0.2.2:8000/api/mobile/v1`
+- API mobile dari HP fisik: ganti dengan IP LAN komputer, misalnya
+  `http://192.168.1.10:8000/api/mobile/v1`
+
+Jika container hilang setelah environment restart, jalankan lagi
+`docker compose up -d`. Data tetap aman karena database dan foto memakai bind
+mount.
+
+## 2. Akun demo
+
+| Role | Email | Password |
+|---|---|---|
+| Karyawan | `karyawan@company.com` | `karyawan123` |
+| Admin | `admin@company.com` | `admin123` |
+
+Akun ini hanya untuk pengembangan/demo. Ganti password sebelum dipakai di
+lingkungan nyata.
+
+## 3. Build dan install APK
+
+```bash
+cd mobile
+flutter pub get
+flutter build apk --release --flavor employee
+flutter build apk --release --flavor admin
+```
+
+Hasil build:
+
+- `build/app/outputs/flutter-apk/app-employee-release.apk`
+- `build/app/outputs/flutter-apk/app-admin-release.apk`
+
+Install ke emulator/HP yang terhubung:
+
+```bash
+adb install -r build/app/outputs/flutter-apk/app-employee-release.apk
+adb install -r build/app/outputs/flutter-apk/app-admin-release.apk
+```
+
+Saat ini release masih ditandatangani dengan debug key. Untuk distribusi,
+buat keystore release dan ganti `signingConfig` di
+`android/app/build.gradle`.
+
+## 4. Testing
+
+### Unit test dan analisis statis
+
+```bash
+cd mobile
+flutter analyze
+flutter test
+```
+
+### Integration test non-mutasi
+
+Test ini hanya login, membuka menu, dan logout. Tidak membuat pengajuan baru.
+
+```bash
+cd mobile
+flutter test integration_test/app_test.dart -d emulator-5554 --flavor employee
+flutter test integration_test/app_test.dart -d emulator-5554 --flavor admin
+```
+
+### Integration test submit pengajuan (membuat data)
+
+Test ini benar-benar submit cuti dan izin/sakit, lalu memproses keputusan admin
+lewat API dan memverifikasi status di aplikasi karyawan.
+
+```bash
+cd mobile
+flutter test integration_test/request_flow_test.dart \
+  -d emulator-5554 \
+  --flavor employee \
+  --dart-define=RUN_MUTATING_E2E=true
+```
+
+Setelah test selesai, hapus data ujinya:
+
+```bash
+mobile/tool/cleanup_e2e_requests.sh
+```
+
+Test ini sengaja tidak berjalan pada test biasa karena membuat data nyata.
+
+### Uji negatif API
+
+Skrip ini menguji validasi tanggal, payload ISO lama, akses role, filter status,
+dan proteksi double review. Data uji dibersihkan otomatis.
+
+```bash
+cd /root/perkuliahan/attendance-system
+python3 mobile-api/tests/api_negative_test.py
+```
+
+Total skenario saat ini: 41. Hasil yang diharapkan: semua `PASS`.
+
+## 5. Alur manual yang wajib dicek sebelum demo
+
+1. Login karyawan.
+2. Buat cuti dengan tanggal valid, pastikan muncul snackbar sukses dan status
+   Menunggu.
+3. Buat izin/sakit, pastikan muncul snackbar sukses dan status Menunggu.
+4. Login admin, buka menu Persetujuan.
+5. Setujui cuti dan tolak izin.
+6. Login kembali sebagai karyawan, buka Pusat Pengajuan, dan pastikan status
+   serta riwayat sudah berubah.
+7. Buka detail pengajuan dan pastikan waktu proses tampil.
+8. Cek Riwayat Absensi dan pastikan filter status berjalan.
+9. Cek attendance lama `id=3` beserta fotonya masih bisa diakses.
+
+## 6. Troubleshooting
+
+### `422 Tanggal mulai tidak valid`
+
+Penyebab lama: aplikasi mengirim ISO datetime lengkap, sedangkan backend hanya
+menerima tanggal. Perbaikan saat ini:
+
+- Client mengirim `yyyy-MM-dd` lewat `Formatters.apiDate()`.
+- Backend tetap menerima ISO datetime lama untuk kompatibilitas APK lama.
+
+Jika muncul lagi, cek payload di log API dan pastikan format tanggal yang
+dikirim.
+
+### `401` atau `403`
+
+- `401`: token tidak ada/kedaluwarsa. Login ulang.
+- `403`: akun karyawan mencoba endpoint admin, atau role akun tidak sesuai.
+
+### Emulator tidak bisa menghubungi API
+
+Pastikan aplikasi memakai `10.0.2.2`, bukan `localhost`. `localhost` di
+emulator menunjuk ke emulator itu sendiri.
+
+```bash
+adb shell curl -s http://10.0.2.2:8000/health
+```
+
+### Container API/DB tidak berjalan
+
+```bash
+docker compose ps
+docker compose up -d
+docker logs --tail 100 attendance-system_api
+```
+
+### Build APK warning `compileSdk 35`
+
+Plugin `flutter_plugin_android_lifecycle` meminta compileSdk 35. Build masih
+berhasil dengan compileSdk 34, tetapi sebaiknya dinaikkan ke 35 saat akan
+merilis versi final.
+
+## 7. Backup dan restore
+
+Backup database dan foto sebelum perubahan besar:
+
+```bash
+BACKUP_DIR="/root/perkuliahan/attendance-system-backups/$(date +%Y%m%d-%H%M%S)"
+mkdir -p "$BACKUP_DIR"
+
+docker exec attendance-system_db sh -c \
+  'exec mysqldump -uroot -pp455w0rd --single-transaction --quick attendancesystem' \
+  > "$BACKUP_DIR/attendancesystem.sql"
+
+tar -czf "$BACKUP_DIR/storage-public.tar.gz" \
+  -C src/storage/app/public .
+```
+
+Restore database:
+
+```bash
+docker exec -i attendance-system_db mysql -uroot -pp455w0rd attendancesystem \
+  < "$BACKUP_DIR/attendancesystem.sql"
+```
+
+## 8. Checklist sebelum demo
+
+- [ ] `docker compose ps` menunjukkan semua container `Up`.
+- [ ] `curl http://localhost:8000/health` mengembalikan `{"status":"ok"}`.
+- [ ] APK employee dan admin release sudah terpasang.
+- [ ] Akun karyawan dan admin bisa login.
+- [ ] Submit cuti dan izin/sakit berhasil.
+- [ ] Approval dan reject admin berhasil.
+- [ ] Status dan riwayat berubah di aplikasi karyawan.
+- [ ] Attendance `id=3` dan fotonya masih ada.
+- [ ] Data uji `E2E ...` sudah dibersihkan.
+- [ ] `flutter analyze`, `flutter test`, dan integration test lulus.
