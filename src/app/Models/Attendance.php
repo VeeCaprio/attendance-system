@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Spatie\Activitylog\Traits\LogsActivity;
@@ -25,12 +26,27 @@ class Attendance extends Model
         'photo',
     ];
 
+    /**
+     * Kolom `date` sudah dihapus oleh migration
+     * 2026_05_17_102410_add_is_late_to_attendances_table.
+     * Tetap diekspos ke API agar kontrak mobile tidak berubah.
+     */
+    protected $appends = [
+        'date',
+    ];
+
     protected $casts = [
-        'date' => 'date',
         'check_in' => 'datetime',
         'check_out' => 'datetime',
         'is_late' => 'boolean',
     ];
+
+    protected function date(): Attribute
+    {
+        return Attribute::make(
+            get: fn () => $this->check_in?->toDateString(),
+        );
+    }
 
 
     /**

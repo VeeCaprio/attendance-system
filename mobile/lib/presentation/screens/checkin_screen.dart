@@ -1,0 +1,722 @@
+import 'dart:io';
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:attendance_mobile/core/config/app_config.dart';
+import 'package:attendance_mobile/core/theme/app_theme.dart';
+import 'package:attendance_mobile/core/utils/formatters.dart';
+import 'package:attendance_mobile/providers/attendance_provider.dart';
+import 'package:attendance_mobile/presentation/routes/app_routes.dart';
+import 'package:attendance_mobile/presentation/widgets/app_widgets.dart';
+import 'package:fluttertoast/fluttertoast.dart';
+
+class CheckInScreen extends StatefulWidget {
+  const CheckInScreen({super.key});
+
+  @override
+  State<CheckInScreen> createState() => _CheckInScreenState();
+}
+
+class _CheckInScreenState extends State<CheckInScreen> {
+  File? _photoFile;
+  Position? _currentPosition;
+  bool _isGettingLocation = false;
+  bool _initializing = true;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _loadToday());
+  }
+
+  Future<void> _loadToday() async {
+    try {
+      await context.read<AttendanceProvider>().loadAttendances();
+    } finally {
+      if (mounted) setState(() => _initializing = false);
+    }
+  }
+
+  Future<void> _getLocation() async {
+    if (_isGettingLocation) return;
+    setState(() => _isGettingLocation = true);
+    try {
+      final serviceEnabled = await Geolocator.isLocationServiceEnabled();
+      if (!serviceEnabled) {
+        _showToast(
+          'Layanan lokasi tidak aktif. Aktifkan GPS lalu coba lagi.',
+          Colors.orange,
+        );
+        return;
+      }
+
+      LocationPermission permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+      }
+
+      if (permission == LocationPermission.denied) {
+        _showToast('Izin lokasi ditolak.', Colors.red);
+        return;
+      }
+
+      if (permission == LocationPermission.deniedForever) {
+        _showToast(
+          'Izin lokasi ditolak permanen. Aktifkan melalui Pengaturan aplikasi.',
+          Colors.red,
+        );
+        await Geolocator.openAppSettings();
+        return;
+      }
+
+      final position = await Geolocator.getCurrentPosition(
+        desiredAccuracy: LocationAccuracy.high,
+        timeLimit: const Duration(seconds: 20),
+      );
+      if (mounted) {
+        setState(() => _currentPosition = position);
+      }
+    } catch (e) {
+      debugPrint('GET LOCATION ERROR: $e');
+      _showToast(
+        'Gagal mendapatkan lokasi. Pastikan GPS aktif lalu coba lagi.',
+        Colors.red,
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isGettingLocation = false);
+      }
+    }
+  }
+
+  Future<void> _pickImage(ImageSource source) async {
+    try {
+      final picker = ImagePicker();
+      final picked = await picker.pickImage(
+        source: source,
+        maxWidth: 1024,
+        maxHeight: 1024,
+        imageQuality: 80,
+      );
+      if (picked != null && mounted) {
+        setState(() => _photoFile = File(picked.path));
+      }
+    } catch (e) {
+      debugPrint('PICK IMAGE ERROR: $e');
+      _showToast('Gagal mengambil foto. Periksa izin kamera.', Colors.red);
+    }
+  }
+
+  Future<void> _handleSubmit() async {
+    final attendance = context.read<AttendanceProvider>();
+    final today = attendance.todayAttendance;
+
+    if (today != null && today.checkOut != null) {
+      _showToast('Absensi hari ini sudah selesai.', Colors.orange);
+      return;
+    }
+
+    final isCheckOut =
+        today != null && today.checkIn != null && today.checkOut == null;
+
+    if (isCheckOut && today.id <= 0) {
+      _showToast(
+        'Data absensi hari ini tidak valid. Muat ulang dashboard.',
+        Colors.orange,
+      );
+      return;
+    }
+
+    if (_currentPosition == null) {
+      _showToast('Lokasi belum didapatkan.', Colors.orange);
+      return;
+    }
+    if (_photoFile == null) {
+      _showToast('Foto wajib diambil.', Colors.orange);
+      return;
+    }
+
+    final success = isCheckOut
+        ? await attendance.checkOut(
+            attendanceId: today.id,
+            latitude: _currentPosition!.latitude,
+            longitude: _currentPosition!.longitude,
+            photoPath: _photoFile!.path,
+          )
+        : await attendance.checkIn(
+            status: 'hadir',
+            latitude: _currentPosition!.latitude,
+            longitude: _currentPosition!.longitude,
+            photoPath: _photoFile!.path,
+          );
+
+    if (!mounted) return;
+
+    if (success) {
+      _showToast(
+        isCheckOut ? 'Check-out berhasil' : 'Check-in berhasil',
+        Colors.green,
+      );
+      Navigator.of(context).pushReplacementNamed(
+        AppConfig.isAdmin ? AppRoutes.adminDashboard : AppRoutes.dashboard,
+      );
+    } else {
+      _showToast(
+        attendance.error ?? (isCheckOut ? 'Check-out gagal' : 'Check-in gagal'),
+        Colors.red,
+      );
+    }
+  }
+
+  void _showToast(String message, Color color) {
+    Fluttertoast.showToast(
+      msg: message,
+      backgroundColor: color,
+      textColor: Colors.white,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final attendance = context.watch<AttendanceProvider>();
+    final today = attendance.todayAttendance;
+    final isCheckOut =
+        today != null && today.checkIn != null && today.checkOut == null;
+    final isCompleted = today != null && today.checkOut != null;
+
+    if (_initializing) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Absensi')),
+        body: const Center(child: CircularProgressIndicator()),
+      );
+    }
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(isCheckOut ? 'Check-Out' : 'Check-In'),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(18, 8, 18, 28),
+        children: [
+          _heroCard(isCheckOut, isCompleted, today),
+          const SizedBox(height: 16),
+          AppCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    _iconBox(
+                      Icons.gps_fixed_rounded,
+                      _currentPosition != null
+                          ? AppColors.green
+                          : AppColors.amber,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'Lokasi Anda',
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w800,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            _currentPosition != null
+                                ? '${_currentPosition!.latitude.toStringAsFixed(6)}, ${_currentPosition!.longitude.toStringAsFixed(6)}'
+                                : 'Lokasi belum didapatkan',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: _currentPosition != null
+                                  ? AppColors.textMuted
+                                  : AppColors.amber,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (_currentPosition != null)
+                      const StatusPill(
+                        label: 'Aktif',
+                        color: AppColors.green,
+                        icon: Icons.check_circle_rounded,
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    onPressed: _isGettingLocation ? null : _getLocation,
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(0, 46),
+                      foregroundColor: AppColors.primary,
+                      side: const BorderSide(color: AppColors.border),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(13),
+                      ),
+                      backgroundColor: Colors.white,
+                    ),
+                    icon: _isGettingLocation
+                        ? const SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.my_location_rounded, size: 18),
+                    label: Text(
+                      _isGettingLocation
+                          ? 'Mendapatkan lokasi...'
+                          : _currentPosition != null
+                              ? 'Perbarui Lokasi'
+                              : 'Dapatkan Lokasi',
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+          AppCard(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    _iconBox(Icons.camera_alt_rounded, AppColors.primary),
+                    const SizedBox(width: 12),
+                    const Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Foto Absensi',
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w800,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                          SizedBox(height: 2),
+                          Text(
+                            'Ambil foto selfie sebagai bukti kehadiran.',
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              color: AppColors.textMuted,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                GestureDetector(
+                  onTap: isCompleted ? null : _showImageSourceDialog,
+                  child: Container(
+                    height: 210,
+                    width: double.infinity,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF8FAFC),
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(
+                        color: _photoFile != null
+                            ? AppColors.primary.withOpacity(0.4)
+                            : AppColors.border,
+                        width: _photoFile != null ? 1.5 : 1,
+                      ),
+                    ),
+                    child: _photoFile != null
+                        ? ClipRRect(
+                            borderRadius: BorderRadius.circular(15),
+                            child: Stack(
+                              fit: StackFit.expand,
+                              children: [
+                                Image.file(_photoFile!, fit: BoxFit.cover),
+                                Positioned(
+                                  right: 10,
+                                  bottom: 10,
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 6,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.navy.withOpacity(0.75),
+                                      borderRadius: BorderRadius.circular(999),
+                                    ),
+                                    child: const Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(
+                                          Icons.refresh_rounded,
+                                          size: 14,
+                                          color: Colors.white,
+                                        ),
+                                        SizedBox(width: 5),
+                                        Text(
+                                          'Ganti foto',
+                                          style: TextStyle(
+                                            fontSize: 10.5,
+                                            fontWeight: FontWeight.w700,
+                                            color: Colors.white,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          )
+                        : Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Container(
+                                width: 58,
+                                height: 58,
+                                decoration: BoxDecoration(
+                                  color: AppColors.primary.withOpacity(0.08),
+                                  shape: BoxShape.circle,
+                                ),
+                                child: const Icon(
+                                  Icons.add_a_photo_outlined,
+                                  size: 26,
+                                  color: AppColors.primary,
+                                ),
+                              ),
+                              const SizedBox(height: 12),
+                              const Text(
+                                'Tap untuk ambil foto',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.textPrimary,
+                                ),
+                              ),
+                              const SizedBox(height: 3),
+                              const Text(
+                                'Kamera atau galeri',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  color: AppColors.textMuted,
+                                ),
+                              ),
+                            ],
+                          ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 20),
+          if (isCompleted)
+            AppCard(
+              color: AppColors.greenSoft,
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.verified_rounded,
+                    color: AppColors.green,
+                    size: 22,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      'Absensi hari ini sudah selesai. Check-out pukul ${Formatters.time(today.checkOut)}.',
+                      style: const TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.green,
+                        height: 1.4,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            )
+          else
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                onPressed: attendance.isLoading ? null : _handleSubmit,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor:
+                      isCheckOut ? AppColors.red : AppColors.green,
+                  minimumSize: const Size(0, 54),
+                ),
+                icon: attendance.isLoading
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2.2,
+                          color: Colors.white,
+                        ),
+                      )
+                    : Icon(
+                        isCheckOut
+                            ? Icons.logout_rounded
+                            : Icons.fingerprint_rounded,
+                      ),
+                label: Text(
+                  isCheckOut ? 'Check-Out Sekarang' : 'Check-In Sekarang',
+                ),
+              ),
+            ),
+          const SizedBox(height: 10),
+          const Text(
+            'Pastikan GPS aktif dan Anda berada di area kantor sebelum absen.',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 11, color: AppColors.textMuted),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _heroCard(
+    bool isCheckOut,
+    bool isCompleted,
+    dynamic today,
+  ) {
+    final colors = isCheckOut
+        ? const [Color(0xFF7F1D1D), Color(0xFFDC2626)]
+        : isCompleted
+            ? const [Color(0xFF14532D), Color(0xFF16A34A)]
+            : const [Color(0xFF172554), Color(0xFF1D4ED8), Color(0xFF2563EB)];
+    final title = isCompleted
+        ? 'Absensi Selesai'
+        : isCheckOut
+            ? 'Absensi Keluar'
+            : 'Absensi Masuk';
+    final subtitle = isCompleted
+        ? 'Terima kasih, pekerjaan hari ini tercatat dengan baik.'
+        : isCheckOut
+            ? 'Pastikan pekerjaan Anda sudah selesai sebelum check-out.'
+            : 'Pastikan Anda berada di lokasi kantor saat melakukan absensi.';
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: colors,
+        ),
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [
+          BoxShadow(
+            color: colors.last.withOpacity(0.28),
+            blurRadius: 24,
+            offset: const Offset(0, 12),
+          ),
+        ],
+      ),
+      child: Stack(
+        children: [
+          Positioned(
+            top: -40,
+            right: -30,
+            child: Container(
+              width: 120,
+              height: 120,
+              decoration: BoxDecoration(
+                color: Colors.white.withOpacity(0.07),
+                shape: BoxShape.circle,
+              ),
+            ),
+          ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 46,
+                height: 46,
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.14),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Icon(
+                  isCompleted
+                      ? Icons.verified_rounded
+                      : isCheckOut
+                          ? Icons.logout_rounded
+                          : Icons.fingerprint_rounded,
+                  color: Colors.white,
+                  size: 24,
+                ),
+              ),
+              const SizedBox(height: 14),
+              Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.5,
+                  color: Colors.white,
+                ),
+              ),
+              const SizedBox(height: 5),
+              Text(
+                subtitle,
+                style: TextStyle(
+                  fontSize: 12.5,
+                  height: 1.45,
+                  color: Colors.white.withOpacity(0.75),
+                ),
+              ),
+              const SizedBox(height: 14),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  _heroChip(
+                    Icons.calendar_today_rounded,
+                    DateFormat('EEEE, dd MMM yyyy', 'id_ID')
+                        .format(DateTime.now()),
+                  ),
+                  if (isCheckOut || isCompleted)
+                    _heroChip(
+                      Icons.login_rounded,
+                      'Masuk ${Formatters.time(today?.checkIn)}',
+                    ),
+                ],
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _heroChip(IconData icon, String text) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: Colors.white.withOpacity(0.13),
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: Colors.white.withOpacity(0.12)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 12, color: Colors.white.withOpacity(0.85)),
+          const SizedBox(width: 5),
+          Text(
+            text,
+            style: TextStyle(
+              fontSize: 10.5,
+              fontWeight: FontWeight.w600,
+              color: Colors.white.withOpacity(0.9),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _iconBox(IconData icon, Color color) {
+    return Container(
+      width: 38,
+      height: 38,
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.12),
+        borderRadius: BorderRadius.circular(11),
+      ),
+      child: Icon(icon, size: 20, color: color),
+    );
+  }
+
+  void _showImageSourceDialog() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (sheetContext) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(18, 14, 18, 18),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Center(
+                  child: Container(
+                    width: 38,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: AppColors.border,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                const Text(
+                  'Ambil Foto Absensi',
+                  style: TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                ListTile(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  tileColor: const Color(0xFFF8FAFC),
+                  leading: const Icon(
+                    Icons.camera_alt_rounded,
+                    color: AppColors.primary,
+                  ),
+                  title: const Text(
+                    'Kamera',
+                    style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  subtitle: const Text('Ambil foto langsung'),
+                  onTap: () {
+                    Navigator.pop(sheetContext);
+                    _pickImage(ImageSource.camera);
+                  },
+                ),
+                const SizedBox(height: 8),
+                ListTile(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  tileColor: const Color(0xFFF8FAFC),
+                  leading: const Icon(
+                    Icons.photo_library_rounded,
+                    color: AppColors.primary,
+                  ),
+                  title: const Text(
+                    'Galeri',
+                    style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  subtitle: const Text('Pilih foto dari galeri'),
+                  onTap: () {
+                    Navigator.pop(sheetContext);
+                    _pickImage(ImageSource.gallery);
+                  },
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}

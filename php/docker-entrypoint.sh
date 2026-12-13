@@ -212,9 +212,16 @@ chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache
 echo "🗃️ Running migrations..."
 php artisan migrate --force
 
-# Step 8: Run custom project init command
-echo "🚀 Running project:init..."
-php artisan project:init || true
+# Step 8: Run custom project init command ONLY on a truly empty database.
+# project:init contains migrate:fresh, so running it on every boot would wipe data.
+echo "🚀 Checking database initialization..."
+USER_COUNT=$(php artisan tinker --execute="echo \App\Models\User::count();" 2>/dev/null | tail -n 1 | tr -dc '0-9')
+if [ -z "$USER_COUNT" ] || [ "$USER_COUNT" = "0" ]; then
+  echo "🚀 Empty database detected. Running project:init..."
+  php artisan project:init || true
+else
+  echo "✅ Database already initialized (${USER_COUNT} users). Skipping project:init."
+fi
 
 # Step 9: Create storage symbolic link
 echo "🔗 Creating storage link..."

@@ -4,6 +4,7 @@ services:
     build:
       context: ./php
     container_name: ${COMPOSE_PROJECT_NAME}_php
+    restart: unless-stopped
     # Teruskan variabel PROJECT_NAME ke dalam kontainer
     environment:
       - PROJECT_NAME=${PROJECT_NAME}
@@ -17,6 +18,7 @@ services:
     build:
       context: ./nginx
     container_name: ${COMPOSE_PROJECT_NAME}_nginx
+    restart: unless-stopped
     ports:
       - "443:443"
       - "80:80"
@@ -44,3 +46,26 @@ services:
     volumes:
       - ./db/conf.d:/etc/mysql/conf.d
       - ./db/data:/var/lib/mysql
+
+  api:
+    build:
+      context: ./mobile-api
+    container_name: ${COMPOSE_PROJECT_NAME}_api
+    restart: unless-stopped
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_NAME: ${PROJECT_NAME}
+      DB_USER: root
+      DB_PASSWORD: p455w0rd
+      APP_TIMEZONE: Asia/Jakarta
+      STORAGE_DIR: /app/storage
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./src/storage/app/public:/app/storage
+      - ./mobile-api/app:/app/app
+    depends_on:
+      db:
+        condition: service_healthy
+

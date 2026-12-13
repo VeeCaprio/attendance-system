@@ -1,0 +1,58 @@
+plugins {
+    id "com.android.application"
+    id "kotlin-android"
+    // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
+    id "dev.flutter.flutter-gradle-plugin"
+}
+
+android {
+    namespace = "com.attendancesys.attendance_mobile"
+    compileSdk = 34
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_1_8
+        targetCompatibility = JavaVersion.VERSION_1_8
+    }
+
+    kotlinOptions {
+        jvmTarget = JavaVersion.VERSION_1_8
+    }
+
+    defaultConfig {
+        // Default untuk build tanpa flavor (aplikasi lama).
+        applicationId = "com.attendancesys.attendance_mobile"
+        minSdk = 21
+        targetSdk = 34
+        versionCode = 1
+        versionName = "1.0.0"
+        manifestPlaceholders["appName"] = "AttendanceSys"
+    }
+
+    flavorDimensions += "role"
+    productFlavors {
+        employee {
+            dimension = "role"
+            applicationId = "com.attendancesys.attendance_mobile.employee"
+            versionName = "2.0.0"
+            manifestPlaceholders["appName"] = "Absensi Karyawan"
+        }
+        admin {
+            dimension = "role"
+            applicationId = "com.attendancesys.attendance_mobile.admin"
+            versionName = "2.0.0"
+            manifestPlaceholders["appName"] = "Absensi Admin"
+        }
+    }
+
+    buildTypes {
+        release {
+            // TODO: Add your own signing config for the release build.
+            // Signing with the debug keys for now, so `flutter run --release` works.
+            signingConfig = signingConfigs.debug
+        }
+    }
+}
+
+flutter {
+    source = "../.."
+}

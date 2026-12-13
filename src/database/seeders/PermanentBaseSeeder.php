@@ -20,6 +20,7 @@ class PermanentBaseSeeder extends Seeder
                 'password' => Hash::make('12345678'),
             ]
         );
+        $user->assignRole('super_admin');
 
         $division = Division::updateOrCreate(
             ['name' => 'IT Department'],

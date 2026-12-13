@@ -3,8 +3,9 @@ APP_ENV=local
 APP_KEY=base64:54/JKah7TkV6qTZR8vI1w/xjS7FLJ9VyRWWxJ4TryBM=
 APP_DEBUG=true
 APP_TIMEZONE='Asia/Jakarta'
-APP_URL=https://absensi.test
-ASSET_URL=https://absensi.test
+APP_URL=http://10.0.2.2:80
+ASSET_URL=http://10.0.2.2:80
+API_KEY=rahasia123
 DEBUGBAR_ENABLED=false
 ASSET_PREFIX=
 # ASSET_PREFIX=/dev/kit/public example incase deployed inside a folder
