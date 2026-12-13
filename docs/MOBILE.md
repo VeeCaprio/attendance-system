@@ -48,6 +48,89 @@ Jika container hilang setelah environment restart, jalankan lagi
 `docker compose up -d`. Data tetap aman karena database dan foto memakai bind
 mount.
 
+## 1a. Menghubungkan HP fisik
+
+### Opsi A — HP dan komputer satu Wi-Fi (disarankan)
+
+1. Pastikan HP dan komputer terhubung ke jaringan Wi-Fi yang sama.
+2. Cari IP LAN komputer:
+
+   ```bash
+   hostname -I
+   # contoh: 192.168.1.6
+   ```
+
+3. Tes dari browser HP:
+
+   ```text
+   http://192.168.1.6:8000/health
+   ```
+
+   Hasil yang benar: `{"status":"ok"}`.
+
+4. Build APK dengan alamat API tersebut:
+
+   ```bash
+   cd mobile
+   ./tool/build_release.sh http://192.168.1.6:8000
+   ```
+
+5. Pasang APK ke HP:
+   - Lewat USB debugging:
+
+     ```bash
+     adb devices
+     adb install -r dist/app-employee-release.apk
+     adb install -r dist/app-admin-release.apk
+     ```
+
+   - Atau kirim file APK dari folder `mobile/dist/` ke HP, lalu install
+     secara manual. Aktifkan izin "Instal aplikasi tidak dikenal" untuk
+     aplikasi file/Chrome yang dipakai.
+
+Jika HP tidak bisa membuka alamat health, kemungkinan Wi-Fi memakai
+**client isolation**, HP di jaringan berbeda, atau firewall komputer menutup
+port `8000`. Gunakan Opsi B.
+
+### Opsi B — Lewat kabel USB (adb reverse)
+
+Cara ini tidak bergantung pada Wi-Fi dan cocok jika jaringan memblokir akses
+antar-perangkat.
+
+1. Aktifkan **Developer options** dan **USB debugging** di HP.
+2. Hubungkan HP ke komputer dan setujui prompt debugging.
+3. Pastikan HP terdeteksi:
+
+   ```bash
+   adb devices
+   ```
+
+4. Buat reverse port:
+
+   ```bash
+   adb reverse tcp:8000 tcp:8000
+   ```
+
+5. Build APK yang mengarah ke localhost HP:
+
+   ```bash
+   cd mobile
+   ./tool/build_release.sh http://127.0.0.1:8000
+   adb install -r dist/app-employee-release.apk
+   adb install -r dist/app-admin-release.apk
+   ```
+
+6. Selama kabel terhubung dan `adb reverse` aktif, aplikasi dapat mengakses
+   API komputer melalui `127.0.0.1:8000`.
+
+### Setelah aplikasi terpasang
+
+- Login karyawan: `karyawan@company.com` / `karyawan123`.
+- Login admin: `admin@company.com` / `admin123`.
+- Izinkan permission kamera dan lokasi saat check-in.
+- Jika ganti IP komputer atau jaringan, build ulang APK dengan alamat baru.
+  Alamat API tidak lagi di-hardcode di source code.
+
 ## 2. Akun demo
 
 | Role | Email | Password |
@@ -60,6 +143,8 @@ lingkungan nyata.
 
 ## 3. Build dan install APK
 
+Untuk emulator (API `10.0.2.2`):
+
 ```bash
 cd mobile
 flutter pub get
@@ -67,10 +152,28 @@ flutter build apk --release --flavor employee
 flutter build apk --release --flavor admin
 ```
 
-Hasil build:
+Untuk HP fisik, gunakan IP LAN komputer:
 
-- `build/app/outputs/flutter-apk/app-employee-release.apk`
-- `build/app/outputs/flutter-apk/app-admin-release.apk`
+```bash
+cd mobile
+./tool/build_release.sh http://192.168.1.6:8000
+```
+
+Script akan menghasilkan APK di folder `mobile/dist/`:
+
+- `dist/app-employee-release.apk`
+- `dist/app-admin-release.apk`
+
+Build manual tanpa script juga bisa:
+
+```bash
+flutter build apk --release --flavor employee \
+  --dart-define=API_BASE_URL=http://192.168.1.6:8000
+flutter build apk --release --flavor admin \
+  --dart-define=API_BASE_URL=http://192.168.1.6:8000
+```
+
+Hasil build manual tetap berada di `build/app/outputs/flutter-apk/`.
 
 Install ke emulator/HP yang terhubung:
 
