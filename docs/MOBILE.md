@@ -351,6 +351,17 @@ emulator menunjuk ke emulator itu sendiri.
 adb shell curl -s http://10.0.2.2:8000/health
 ```
 
+### Windows tidak bisa membuka `http://192.168.1.6:8000`
+
+Pada WSL mode `mirrored`, Windows host memang tidak bisa mengakses IP LAN-nya
+sendiri. Ini bukan berarti HP gagal terhubung. Uji langsung dari browser HP
+dengan alamat yang sama. Dari Windows, gunakan `http://127.0.0.1:8000/health`
+(bukan `localhost`, karena dapat mengarah ke IPv6).
+
+Firewall Windows dan Hyper-V untuk port 80/8000 sudah diatur oleh skrip
+penyiapan. Jika HP tetap tidak bisa terhubung, pastikan HP dan laptop berada di
+Wi-Fi yang sama dan router tidak mengaktifkan isolasi antar-perangkat.
+
 ### Container API/DB tidak berjalan
 
 ```bash
