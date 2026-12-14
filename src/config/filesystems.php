@@ -41,7 +41,9 @@ return [
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),
-            'url' => env('APP_URL') . '/storage',
+            // Path relatif agar foto tetap tampil saat panel dibuka lewat
+            // localhost maupun IP LAN yang berubah-ubah.
+            'url' => rtrim((string) env('ASSET_URL', ''), '/') . '/storage',
             'visibility' => 'public',
             'throw' => false,
             'report' => false,

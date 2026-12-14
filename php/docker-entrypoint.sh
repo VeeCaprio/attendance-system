@@ -23,8 +23,10 @@ APP_ENV=local
 APP_KEY=base64:jU6xg8sp9ia37ypFlTVk1CAFx6MmeXRukO1W987uUzI=
 APP_DEBUG=true
 APP_TIMEZONE='Asia/Jakarta'
-APP_URL="https://${PROJECT_NAME}.test"
-ASSET_URL="https://${PROJECT_NAME}.test"
+# Jangan paksa domain .test: panel harus bisa dibuka lewat localhost, IP LAN,
+# atau domain apa pun. Aset mengikuti alamat yang sedang dipakai di browser.
+APP_URL="http://localhost"
+ASSET_URL=
 DEBUGBAR_ENABLED=false
 ASSET_PREFIX=
 # ASSET_PREFIX=/dev/kit/public example in case deployed inside a folder
@@ -99,8 +101,10 @@ APP_ENV=local
 APP_KEY=base64:jU6xg8sp9ia37ypFlTVk1CAFx6MmeXRukO1W987uUzI=
 APP_DEBUG=true
 APP_TIMEZONE='Asia/Jakarta'
-APP_URL="https://${PROJECT_NAME}.test"
-ASSET_URL="https://${PROJECT_NAME}.test"
+# Jangan paksa domain .test: panel harus bisa dibuka lewat localhost, IP LAN,
+# atau domain apa pun. Aset mengikuti alamat yang sedang dipakai di browser.
+APP_URL="http://localhost"
+ASSET_URL=
 DEBUGBAR_ENABLED=false
 ASSET_PREFIX=
 # ASSET_PREFIX=/dev/kit/public example in case deployed inside a folder
@@ -224,8 +228,15 @@ else
 fi
 
 # Step 9: Create storage symbolic link
-echo "🔗 Creating storage link..."
-php artisan storage:link || true
+echo "🔗 Checking storage link..."
+if [ -L public/storage ] && [ ! -e public/storage ]; then
+  rm -f public/storage
+fi
+if [ -e public/storage ] || [ -L public/storage ]; then
+  echo "✅ Storage link already exists. Skipping."
+else
+  php artisan storage:link
+fi
 
 # Step 10: Start cron
 echo "🕒 Starting cron service..."

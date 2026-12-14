@@ -12,10 +12,10 @@ echo
 
 # 1. Pastikan Docker aktif.
 if ! docker info >/dev/null 2>&1; then
-  echo "[1/3] Menjalankan Docker..."
+  echo "[1/3] Menjalankan Docker Desktop..."
   service docker start >/dev/null 2>&1 || true
   systemctl start docker >/dev/null 2>&1 || true
-  for _ in $(seq 1 30); do
+  for _ in $(seq 1 120); do
     docker info >/dev/null 2>&1 && break
     sleep 1
   done
@@ -23,7 +23,7 @@ fi
 
 if ! docker info >/dev/null 2>&1; then
   echo "GAGAL: Docker tidak dapat dijalankan."
-  echo "Coba buka Docker Desktop, atau jalankan 'wsl --shutdown' lalu ulangi."
+  echo "Buka Docker Desktop, tunggu sampai statusnya Running, lalu ulangi."
   exit 1
 fi
 echo "[1/3] Docker aktif."

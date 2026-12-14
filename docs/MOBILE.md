@@ -37,7 +37,9 @@ curl http://localhost:8000/health
 
 Alamat yang dipakai:
 
-- Panel web: `http://localhost`
+- Panel web: `http://localhost` atau `http://<IP-LAN>` (misalnya
+  `http://192.168.1.6`). Panel tidak terikat domain `.test`; CSS, JavaScript,
+  dan foto mengikuti alamat yang sedang dibuka.
 - Dokumentasi API: `http://localhost:8000/docs`
 - API mobile dari host: `http://localhost:8000/api/mobile/v1`
 - API mobile dari emulator Android: `http://10.0.2.2:8000/api/mobile/v1`
@@ -215,6 +217,66 @@ cd mobile
 
 Container memakai `restart: unless-stopped`, sehingga otomatis hidup lagi saat
 Docker berjalan. Jangan biarkan laptop sleep saat aplikasi sedang dipakai.
+
+Di WSL juga terpasang timer systemd `attendance-server.timer`. Timer ini
+mengecek setiap 2 menit dan menyalakan kembali container yang mati atau hilang
+setelah Docker Desktop/WSL restart. Jika Docker Desktop belum siap, timer
+mencoba lagi pada putaran berikutnya.
+
+### Tidak bisa login padahal password benar
+
+Gejala ini hampir selalu berarti **server absensi sedang mati**, bukan akun
+atau password yang salah. APK hanya menampilkan pesan koneksi gagal ketika API
+tidak dapat dihubungi.
+
+Cek dari terminal:
+
+```bash
+cd /root/perkuliahan/attendance-system
+docker compose ps
+curl http://127.0.0.1:8000/health
+```
+
+Jika container tidak muncul atau health gagal, nyalakan dengan:
+
+```bash
+tool/start_server.sh
+```
+
+Timer `attendance-server.timer` akan mencoba memulihkan otomatis. Untuk melihat
+statusnya:
+
+```bash
+systemctl list-timers attendance-server.timer
+systemctl status attendance-server.service
+```
+
+Saat login Windows, folder Startup juga menjalankan `tool/start_server.sh`
+secara otomatis. Jika autostart perlu dipasang ulang setelah environment
+di-reset, jalankan:
+
+```bash
+tool/install_autostart.sh
+```
+
+### Panel web tampil tanpa warna atau tombol login tidak merespons
+
+Penyebabnya adalah aset panel yang dipaksa memakai domain `.test`. Sekarang
+`APP_URL` dan `ASSET_URL` di `.env` tidak lagi menunjuk domain tersebut. Jangan
+mengubah `ASSET_URL` menjadi `https://attendancesystem.test`, karena HP tidak
+bisa membuka domain itu.
+
+Uji cepat dari terminal:
+
+```bash
+curl -s http://127.0.0.1/admin/login | grep -o 'http://127.0.0.1/css' | head -1
+```
+
+Jika output kosong, pastikan container PHP memakai image terbaru:
+
+```bash
+docker compose up -d --build php nginx
+```
 
 ## 2. Akun demo
 
