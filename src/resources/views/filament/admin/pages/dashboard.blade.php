@@ -3,15 +3,16 @@
         <div class="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
             <div>
                 <h1 class="text-2xl font-bold text-white">
-                    Selamat datang kembali, Admin 👋
+                    Selamat datang kembali, Admin
                 </h1>
                 <p class="text-sm text-gray-400">
                     Berikut ringkasan absensi hari ini.
                 </p>
             </div>
 
-            <div class="rounded-2xl border border-gray-700 bg-gray-900/60 px-5 py-4 text-sm font-semibold text-white">
-                📅 {{ now()->translatedFormat('l, d F Y') }}
+            <div class="flex items-center gap-2 rounded-2xl border border-white/10 bg-white/5 px-5 py-3.5 text-sm font-semibold text-white backdrop-blur">
+                <x-filament::icon icon="heroicon-o-calendar-days" class="h-4 w-4 text-primary-300" />
+                {{ now()->translatedFormat('l, d F Y') }}
             </div>
         </div>
 

@@ -1,19 +1,57 @@
 <x-app-layout>
-    <div class="min-h-screen bg-gray-950 py-10">
-        <div class="mx-auto max-w-2xl px-4">
-            <div class="rounded-2xl border border-gray-800 bg-gray-900 p-6 text-white">
-                <h1 class="mb-6 text-xl font-bold">Pengajuan Cuti</h1>
+    <div class="lg-page max-w-2xl">
+        <div class="mb-6">
+            <p class="lg-eyebrow">Request time off</p>
+            <h1 class="lg-page-title">Pengajuan Cuti</h1>
+            <p class="lg-page-subtitle">Ajukan cuti dengan tanggal dan alasan yang jelas.</p>
+        </div>
 
-                <form method="POST" action="{{ route('user.leave.store')}}" class="space-y-4">
-                    @csrf
-
-                    <input type="date" name="start_date" class="w-full rounded bg-gray-800" required>
-                    <input type="date" name="end_date" class="w-full rounded bg-gray-800" required>
-                    <textarea name="reason" class="w-full rounded bg-gray-800" required></textarea>
-
-                    <button class="rounded bg-violet-600 px-4 py-2">Kirim</button>
-                </form>
+        @if ($errors->any())
+            <div class="lg-flash lg-flash-danger mb-5">
+                <ul class="list-inside list-disc space-y-1">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
             </div>
+        @endif
+
+        @if (session('success'))
+            <div class="lg-flash lg-flash-success mb-5">{{ session('success') }}</div>
+        @endif
+
+        <div class="lg-card p-6 sm:p-8">
+            <form method="POST" action="{{ route('user.leave.store') }}" class="space-y-5">
+                @csrf
+
+                <div class="grid gap-5 sm:grid-cols-2">
+                    <div>
+                        <label for="start_date" class="lg-label">Tanggal mulai</label>
+                        <input id="start_date" type="date" name="start_date" value="{{ old('start_date') }}" class="lg-input" required>
+                    </div>
+
+                    <div>
+                        <label for="end_date" class="lg-label">Tanggal selesai</label>
+                        <input id="end_date" type="date" name="end_date" value="{{ old('end_date') }}" class="lg-input" required>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="reason" class="lg-label">Alasan cuti</label>
+                    <textarea id="reason" name="reason" class="lg-textarea" placeholder="Tuliskan alasan pengajuan cuti..." required>{{ old('reason') }}</textarea>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-3 pt-1">
+                    <button type="submit" class="lg-btn lg-btn-primary">
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
+                        </svg>
+                        Kirim pengajuan
+                    </button>
+
+                    <a href="{{ route('user.leave.history') }}" class="lg-btn">Riwayat cuti</a>
+                </div>
+            </form>
         </div>
     </div>
 </x-app-layout>

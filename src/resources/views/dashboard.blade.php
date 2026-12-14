@@ -1,16 +1,13 @@
 <x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
-            {{ __('Dashboard') }}
-        </h2>
-    </x-slot>
+    <div class="lg-page max-w-4xl">
+        <div class="lg-card p-8 sm:p-10">
+            <p class="lg-eyebrow">Dashboard</p>
+            <h1 class="lg-page-title">Selamat datang kembali</h1>
+            <p class="lg-page-subtitle">Kamu berhasil masuk ke ruang kerja absensi.</p>
 
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg">
-                <div class="p-6 text-gray-900 dark:text-gray-100">
-                    {{ __("You're logged in!") }}
-                </div>
+            <div class="mt-6 flex flex-wrap gap-3">
+                <a href="{{ route('absen') }}" class="lg-btn lg-btn-primary">Buka dashboard absensi</a>
+                <a href="{{ route('attendance.history') }}" class="lg-btn">Lihat riwayat</a>
             </div>
         </div>
     </div>

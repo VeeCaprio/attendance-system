@@ -16,22 +16,22 @@ class QuickActionWidget extends Widget
             'actions' => [
                 [
                     'label' => 'Absensi Sekarang',
-                    'icon' => '📍',
+                    'icon' => 'heroicon-o-map-pin',
                     'url' => url('/admin/attendances/create'),
                 ],
                 [
                     'label' => 'Ajukan Cuti',
-                    'icon' => '💼',
+                    'icon' => 'heroicon-o-briefcase',
                     'url' => '#',
                 ],
                 [
                     'label' => 'Riwayat Absensi',
-                    'icon' => '📅',
+                    'icon' => 'heroicon-o-clock',
                     'url' => url('/admin/attendances'),
                 ],
                 [
                     'label' => 'Laporan Absensi',
-                    'icon' => '📄',
+                    'icon' => 'heroicon-o-document-chart-bar',
                     'url' => url('/admin/attendances'),
                 ],
             ],

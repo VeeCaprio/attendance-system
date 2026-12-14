@@ -10,11 +10,13 @@
                     {{ $attendance->created_at?->format('d M Y') }}
                 </span>
 
-                <span>
+                <span class="inline-flex items-center gap-1.5">
                     @if($attendance->is_late)
-                        🔴 Terlambat
+                        <span class="h-2 w-2 rounded-full bg-danger-400"></span>
+                        Terlambat
                     @else
-                        🟢 Hadir
+                        <span class="h-2 w-2 rounded-full bg-success-400"></span>
+                        Hadir
                     @endif
                 </span>
             </div>

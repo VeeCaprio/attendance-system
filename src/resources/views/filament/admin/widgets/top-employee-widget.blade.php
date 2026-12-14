@@ -14,7 +14,7 @@
                 </div>
 
                 <div class="text-right font-bold">
-                    {{ $employee->attendances_count }}x
+                    {{ $employee->attendance_count }}x
                 </div>
             </div>
         @empty
