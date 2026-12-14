@@ -41,7 +41,12 @@ class AttendanceController extends Controller
         $dayName = now()->format('l');
 
         $shifts = Shift::query()
-            ->where('day_of_week', $dayName)
+            ->where(function ($query) use ($dayName) {
+                // Shift profesional berlaku setiap hari (day_of_week NULL).
+                // Tetap dukung shift lama yang dijadwalkan pada hari tertentu.
+                $query->whereNull('day_of_week')
+                    ->orWhere('day_of_week', $dayName);
+            })
             ->orderBy('start_time')
             ->get();
 
@@ -272,7 +277,7 @@ class AttendanceController extends Controller
         $attendance->update([
             'check_out' => $now,
             'work_duration' => $workDuration,
-            'photo' => $photoPath,
+            'check_out_photo' => $photoPath,
         ]);
 
         return back()->with('success', "Check-out berhasil. Total kerja: {$workDuration} menit.");

@@ -324,6 +324,19 @@
 
                                 @endif
 
+                                @if($attendance->check_out_photo)
+
+                                    <a
+                                        href="{{ asset('storage/'.$attendance->check_out_photo) }}"
+                                        target="_blank"
+                                        class="mt-1 inline-block rounded-lg bg-white/10 px-3 py-1 text-xs hover:bg-white/20">
+
+                                        Foto Check-Out
+
+                                    </a>
+
+                                @endif
+
 
                             </td>
 

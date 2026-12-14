@@ -215,7 +215,13 @@
             <!-- Demo Credentials (Optional) -->
             <div class="text-center">
                 <p class="text-xs text-gray-400">
-                    Demo: admin@example.com / password
+                    Demo karyawan: karyawan@company.com / karyawan123
+                </p>
+                <p class="mt-1 text-xs text-gray-400">
+                    Demo admin: admin@admin.com / 12345678 ·
+                    <a href="{{ url('/admin/login') }}" class="text-purple-600 hover:text-purple-700">
+                        Panel admin
+                    </a>
                 </p>
             </div>
         </div>

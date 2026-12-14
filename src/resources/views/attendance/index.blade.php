@@ -232,20 +232,6 @@ Employees
 
     @if ($todayAttendance)
 
-         <div class="mb-3">
-                <label class="mb-1 block text-xs text-gray-400">
-                    Foto Selfie
-                </label>
-
-                <input
-                    type="file"
-                    name="photo"
-                    accept="image/*"
-                    capture="user"
-                    class="w-full rounded-lg border border-white/10 bg-white/5 p-2 text-xs text-gray-300"
-                >
-            </div>
-            
         <div class="grid grid-cols-3 gap-4 mb-6">
             <div>
                 <p class="text-sm text-gray-400">Check In</p>
@@ -285,7 +271,7 @@ Employees
         @endif
     @else
         @php
-            $activeShift = $shifts->first();
+            $activeShift = $shifts->firstWhere('can_attend', true);
         @endphp
 
         <p class="mb-4 text-sm text-gray-400">
@@ -325,7 +311,7 @@ Employees
 </form>
 @else
             <div class="rounded-xl bg-gray-500/20 px-5 py-3 text-center text-gray-400">
-                Tidak ada shift hari ini.
+                Tidak ada shift yang sedang aktif saat ini.
             </div>
         @endif
     @endif
@@ -410,12 +396,6 @@ Employees
     </div>
 
 </div>
-
-        {{-- SHIFT LIST --}}
-        <div class="mb-3 flex items-center justify-between">
-            <h2 class="text-sm font-semibold text-gray-300 uppercase tracking-wider">Today's Shifts</h2>
-            <span class="text-xs text-gray-500">{{ now()->format('l') }}</span>
-        </div>
 
        <div class="grid grid-cols-1 xl:grid-cols-3 gap-6 mt-8">
 
@@ -512,68 +492,11 @@ Employees
     </div>
 
 </div>
-    </div>
-</div>
-
-        <a href="{{ route('attendance.history') }}" class="text-sm text-violet-400">
-            Lihat Semua
-        </a>
-    </div>
-
-    <div class="space-y-3">
-        @forelse ($lastAttendances as $attendance)
-            <div class="flex items-center justify-between border-b border-white/10 pb-3">
-                <div>
-                    <p class="font-semibold text-white">
-                        {{ $attendance->check_in?->format('d M Y') }}
-                    </p>
-                    <p class="text-sm text-gray-400">
-                        {{ $attendance->shift?->name ?? '-' }}
-                    </p>
-                </div>
-
-                <div class="text-sm text-gray-300">
-                    {{ $attendance->check_in?->format('H:i') ?? '-' }}
-                    -
-                    {{ $attendance->check_out?->format('H:i') ?? '-' }}
-                </div>
-
-                <span class="rounded-full px-3 py-1 text-xs font-semibold
-                    {{ $attendance->is_late ? 'bg-yellow-500/20 text-yellow-300' : 'bg-green-500/20 text-green-300' }}">
-                    @php
-    $status = $attendance->status ?? 'present';
-
-    $statusClasses = match ($status) {
-        'present' => $attendance->is_late
-            ? 'bg-yellow-500/20 text-yellow-300'
-            : 'bg-green-500/20 text-green-300',
-        'leave' => 'bg-violet-500/20 text-violet-300',
-        'izin' => 'bg-blue-500/20 text-blue-300',
-        'sakit' => 'bg-red-500/20 text-red-300',
-        default => 'bg-gray-500/20 text-gray-300',
-    };
-
-    $statusLabel = match ($status) {
-        'present' => $attendance->is_late ? 'Terlambat' : 'Hadir',
-        'leave' => 'Cuti',
-        'izin' => 'Izin',
-        'sakit' => 'Sakit',
-        default => ucfirst($status),
-    };
-@endphp
-
-<span class="rounded-full px-3 py-1 text-xs font-semibold {{ $statusClasses }}">
-    {{ $statusLabel }}
-</span>
-                </span>
-            </div>
-        @empty
-            <p class="text-sm text-gray-400">
-                Belum ada riwayat absensi.
-            </p>
-        @endforelse
-    </div>
-</div>
+        {{-- SHIFT LIST --}}
+        <div class="mb-3 mt-8 flex items-center justify-between">
+            <h2 class="text-sm font-semibold text-gray-300 uppercase tracking-wider">Today's Shifts</h2>
+            <span class="text-xs text-gray-500">{{ now()->format('l') }}</span>
+        </div>
 
         <div class="space-y-3">
             @forelse($shifts as $shift)
