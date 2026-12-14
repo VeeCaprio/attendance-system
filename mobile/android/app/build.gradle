@@ -53,6 +53,15 @@ android {
     }
 }
 
+configurations.matching { it.name.endsWith("ReleaseRuntimeClasspath") }.configureEach {
+    // integration_test adalah dependensi pengujian, tetapi plugin-nya ikut
+    // masuk APK release dan membawa kxml2. kxml2 menduplikasi
+    // org.xmlpull.v1.XmlPullParser sehingga FileProvider crash saat izin
+    // kamera diberikan di Android modern. Parser platform sudah tersedia.
+    // Batasi ke runtime release agar dependensi instrumentation test tetap utuh.
+    exclude group: "net.sf.kxml", module: "kxml2"
+}
+
 flutter {
     source = "../.."
 }

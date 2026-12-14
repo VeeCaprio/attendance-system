@@ -163,6 +163,8 @@ dan longitude, radius absensi, serta batas akurasi GPS. Aktifkan opsi
   dapat dilakukan sebagai mode transisi.
 - Foto check-in dan check-out wajib diambil langsung dari kamera. Pilihan
   galeri sudah dihapus agar bukti kehadiran tidak dapat dipalsukan.
+- Backend menolak check-in tanpa foto dengan HTTP 422 dan memeriksa isi file
+  (JPG/PNG/WebP), bukan hanya nama file.
 - Foto check-in dan check-out disimpan terpisah. Detail absensi menampilkan
   koordinat, jarak, akurasi, serta kedua foto tersebut.
 - Panel web sebaiknya dibuka dengan akun ber-role `super_admin`. Akun
@@ -485,6 +487,22 @@ dengan alamat yang sama. Dari Windows, gunakan `http://127.0.0.1:8000/health`
 Firewall Windows dan Hyper-V untuk port 80/8000 sudah diatur oleh skrip
 penyiapan. Jika HP tetap tidak bisa terhubung, pastikan HP dan laptop berada di
 Wi-Fi yang sama dan router tidak mengaktifkan isolasi antar-perangkat.
+
+### APK release tertutup saat izin kamera diberikan
+
+Gejala: setelah memilih **While using the app**, aplikasi langsung hilang atau
+kembali ke home.
+
+Penyebab: plugin `integration_test` ikut masuk runtime release dan membawa
+`net.sf.kxml:kxml2`. Saat R8 mengecilkan APK, interface `XmlPullParser` milik
+`kxml2` ikut di-obfuscate; `FileProvider` memanggil parser platform yang tidak
+mengimplementasikan interface tersebut sehingga muncul
+`IncompatibleClassChangeError`.
+
+Perbaikan ada di `mobile/android/app/build.gradle`: `kxml2` dikecualikan dari
+`*ReleaseRuntimeClasspath`. Jangan hapus blok tersebut. Setelah mengubah
+dependensi plugin, build ulang APK release dan pastikan kamera tetap terbuka
+saat izin diberikan pertama kali.
 
 ### Panel web error `Vite manifest not found`
 

@@ -21,7 +21,6 @@ from ..serializers import (
 
 router = APIRouter(prefix="/attendances", tags=["Attendances"])
 
-ALLOWED_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp"}
 MAX_PHOTO_BYTES = 8 * 1024 * 1024
 
 # Absensi yang belum check-out dianggap aktif maksimal 16 jam.
@@ -37,17 +36,64 @@ def _employee_or_404(auth) -> Employee:
     return employee
 
 
-async def _store_photo(photo: UploadFile | None) -> str | None:
+def _image_extension(content: bytes) -> str | None:
+    """Tentukan ekstensi dari signature file, bukan dari nama kiriman."""
+    if content.startswith(b"\xff\xd8\xff"):
+        return ".jpg"
+    if content.startswith(b"\x89PNG\r\n\x1a\n"):
+        return ".png"
+    if (
+        len(content) >= 12
+        and content[:4] == b"RIFF"
+        and content[8:12] == b"WEBP"
+    ):
+        return ".webp"
+    return None
+
+
+async def _store_photo(
+    photo: UploadFile | None, *, required: bool = False
+) -> str | None:
     if photo is None:
+        if required:
+            raise ApiError(
+                422,
+                "Foto absensi wajib diambil dari kamera. Ambil foto lalu coba lagi.",
+                {"photo": ["Foto absensi wajib dikirim."]},
+            )
         return None
-    extension = Path(photo.filename or "photo.jpg").suffix.lower()
-    if extension not in ALLOWED_EXTENSIONS:
-        extension = ".jpg"
-    content = await photo.read()
+
+    chunks: list[bytes] = []
+    size = 0
+    while True:
+        chunk = await photo.read(1024 * 1024)
+        if not chunk:
+            break
+        size += len(chunk)
+        if size > MAX_PHOTO_BYTES:
+            raise ApiError(
+                422,
+                "Ukuran foto terlalu besar. Maksimal 8 MB.",
+                {"photo": ["Ukuran foto maksimal 8 MB."]},
+            )
+        chunks.append(chunk)
+
+    content = b"".join(chunks)
     if not content:
-        raise ApiError(422, "Foto absensi kosong. Ambil ulang foto.")
-    if len(content) > MAX_PHOTO_BYTES:
-        raise ApiError(422, "Ukuran foto terlalu besar. Maksimal 8 MB.")
+        raise ApiError(
+            422,
+            "Foto absensi kosong. Ambil ulang foto.",
+            {"photo": ["File foto kosong."]},
+        )
+
+    extension = _image_extension(content)
+    if extension is None:
+        raise ApiError(
+            422,
+            "File foto tidak valid. Ambil ulang foto dari kamera.",
+            {"photo": ["Format foto harus JPG, PNG, atau WebP."]},
+        )
+
     filename = f"{secrets.token_hex(20)}{extension}"
     directory = Path(STORAGE_DIR) / "attendances"
     directory.mkdir(parents=True, exist_ok=True)
@@ -213,7 +259,7 @@ async def check_in(
             is_late = True
             late_duration = max(int((now - late_limit).total_seconds() // 60), 0)
 
-    photo_path = await _store_photo(photo)
+    photo_path = await _store_photo(photo, required=True)
     attendance = Attendance(
         user_id=auth.user.id,
         employee_id=employee.id,
