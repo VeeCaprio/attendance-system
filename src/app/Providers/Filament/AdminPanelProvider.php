@@ -36,7 +36,7 @@ class AdminPanelProvider extends PanelProvider
             ->darkMode(true)
             ->defaultThemeMode(ThemeMode::Dark)
             ->colors([
-                'primary'   => Color::Violet,
+                'primary'   => Color::Rose,
                 'gray'      => Color::Slate,
                 'info'      => Color::Blue,
                 'success'   => Color::Emerald,
