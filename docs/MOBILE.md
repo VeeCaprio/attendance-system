@@ -314,11 +314,12 @@ Script akan menghasilkan APK di folder `mobile/dist/`:
 - `dist/app-admin-release.apk`
 
 Script juga menyalin APK ke `src/public/downloads/` agar bisa diunduh
-langsung dari HP:
+langsung dari HP (memakai port 8081 — pintu web dari luar WSL lewat portproxy
+Windows, sama seperti 8080 untuk API):
 
 ```text
-http://IP-KOMPUTER/downloads/app-employee-release.apk
-http://IP-KOMPUTER/downloads/app-admin-release.apk
+http://IP-KOMPUTER:8081/downloads/app-employee-release.apk
+http://IP-KOMPUTER:8081/downloads/app-admin-release.apk
 ```
 
 Alamat API yang tertanam dicatat di `mobile/dist/api_base_url.txt` dan dipakai
