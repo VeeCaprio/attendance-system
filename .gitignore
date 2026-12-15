@@ -21,6 +21,7 @@ src/storage/logs/*
 # Generated files
 src/public/storage
 src/public/build/
+src/public/app/
 
 # Logs
 *.log
