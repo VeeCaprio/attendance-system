@@ -50,15 +50,4 @@ Route::middleware('auth')->group(function () {
     ->name('user.permission.history');
 });
 
-/*
-| Public
-|--------------------------------------------------------------------------
-*/
-Route::get('/', function () {
-    return auth()->check() ? redirect('/absen') : redirect('/login');
-});
-
-
-
-
 require __DIR__.'/auth.php';
