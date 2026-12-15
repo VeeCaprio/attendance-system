@@ -38,13 +38,13 @@ curl http://localhost:8000/health
 Alamat yang dipakai:
 
 - Panel web: `http://localhost` atau `http://<IP-LAN>` (misalnya
-  `http://192.168.1.6`). Panel tidak terikat domain `.test`; CSS, JavaScript,
+  `http://192.168.1.5`). Panel tidak terikat domain `.test`; CSS, JavaScript,
   dan foto mengikuti alamat yang sedang dibuka.
 - Dokumentasi API: `http://localhost:8000/docs`
 - API mobile dari host: `http://localhost:8000/api/mobile/v1`
 - API mobile dari emulator Android: `http://10.0.2.2:8000/api/mobile/v1`
 - API mobile dari HP fisik: ganti dengan IP LAN komputer, misalnya
-  `http://192.168.1.10:8000/api/mobile/v1`
+  `http://192.168.1.5:8080/api/mobile/v1`
 
 Jika container hilang setelah environment restart, jalankan lagi
 `docker compose up -d`. Data tetap aman karena database dan foto memakai bind
@@ -59,13 +59,13 @@ mount.
 
    ```bash
    hostname -I
-   # contoh: 192.168.1.6
+   # contoh: 192.168.1.5
    ```
 
 3. Tes dari browser HP:
 
    ```text
-   http://192.168.1.6:8000/health
+   http://192.168.1.5:8080/health
    ```
 
    Hasil yang benar: `{"status":"ok"}`.
@@ -74,7 +74,7 @@ mount.
 
    ```bash
    cd mobile
-   ./tool/build_release.sh http://192.168.1.6:8000
+   ./tool/build_release.sh http://192.168.1.5:8080
    ```
 
 5. Pasang APK ke HP:
@@ -214,7 +214,7 @@ Jika IP komputer berubah, skrip menampilkan peringatan. Build ulang APK:
 
 ```bash
 cd mobile
-./tool/build_release.sh http://IP-BARU:8000
+./tool/build_release.sh http://IP-BARU:8080
 ```
 
 Container memakai `restart: unless-stopped`, sehingga otomatis hidup lagi saat
@@ -305,7 +305,7 @@ Untuk HP fisik, gunakan IP LAN komputer:
 
 ```bash
 cd mobile
-./tool/build_release.sh http://192.168.1.6:8000
+./tool/build_release.sh http://192.168.1.5:8080
 ```
 
 Script akan menghasilkan APK di folder `mobile/dist/`:
@@ -328,9 +328,9 @@ Build manual tanpa script juga bisa:
 
 ```bash
 flutter build apk --release --flavor employee \
-  --dart-define=API_BASE_URL=http://192.168.1.6:8000
+  --dart-define=API_BASE_URL=http://192.168.1.5:8080
 flutter build apk --release --flavor admin \
-  --dart-define=API_BASE_URL=http://192.168.1.6:8000
+  --dart-define=API_BASE_URL=http://192.168.1.5:8080
 ```
 
 Hasil build manual tetap berada di `build/app/outputs/flutter-apk/`.
@@ -477,16 +477,30 @@ emulator menunjuk ke emulator itu sendiri.
 adb shell curl -s http://10.0.2.2:8000/health
 ```
 
-### Windows tidak bisa membuka `http://192.168.1.6:8000`
+### Port API kenapa memakai 8080 untuk akses luar
 
-Pada WSL mode `mirrored`, Windows host memang tidak bisa mengakses IP LAN-nya
-sendiri. Ini bukan berarti HP gagal terhubung. Uji langsung dari browser HP
-dengan alamat yang sama. Dari Windows, gunakan `http://127.0.0.1:8000/health`
-(bukan `localhost`, karena dapat mengarah ke IPv6).
+Pada WSL mode `mirrored`, Windows host tidak bisa mengakses IP LAN-nya sendiri
+pada port docker (8000/80) — port tersebut hanya dilayani untuk `localhost`.
+Karena itu akses dari luar WSL (Windows, emulator Android, HP fisik) memakai
+**port 8080** lewat portproxy Windows:
 
-Firewall Windows dan Hyper-V untuk port 80/8000 sudah diatur oleh skrip
-penyiapan. Jika HP tetap tidak bisa terhubung, pastikan HP dan laptop berada di
-Wi-Fi yang sama dan router tidak mengaktifkan isolasi antar-perangkat.
+```bash
+netsh interface portproxy show all
+# 0.0.0.0:8080  ->  127.0.0.1:8000
+```
+
+Konfigurasi portproxy tersimpan di registry Windows dan aktif otomatis bersama
+layanan IP Helper. Firewall Windows sudah dibuka untuk port 8080 (rule
+`AttendanceAPI-8080`), dan container API juga mempublish `8080:8000`.
+
+- Dari Windows: `http://<IP>:8080/health`
+- Dari HP fisik / emulator: `http://<IP>:8080/health` (satu Wi-Fi dengan server)
+- Dari WSL: `http://localhost:8000/health`
+
+Jika HP tidak bisa terhubung setelah restart Windows, periksa ulang portproxy
+(`netsh interface portproxy show all`) dan firewall Windows. Pastikan juga HP
+dan laptop berada di Wi-Fi yang sama dan router tidak mengaktifkan isolasi
+antar-perangkat.
 
 ### APK release tertutup saat izin kamera diberikan
 

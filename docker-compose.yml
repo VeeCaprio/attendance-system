@@ -61,6 +61,9 @@ services:
       STORAGE_DIR: /app/storage
     ports:
       - "8000:8000"
+      # 8080: pintu masuk dari luar WSL (Windows portproxy & perangkat LAN
+      # tidak bisa memakai 8000 karena dikuasai relay mirrored WSL).
+      - "8080:8000"
     volumes:
       - ./src/storage/app/public:/app/storage
       - ./mobile-api/app:/app/app

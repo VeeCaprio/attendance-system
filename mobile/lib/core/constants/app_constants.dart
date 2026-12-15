@@ -1,7 +1,7 @@
 class AppConstants {
   // Default untuk Android Emulator: 10.0.2.2 adalah alias localhost host.
-  // Untuk HP fisik, build dengan:
-  //   --dart-define=API_BASE_URL=http://192.168.1.6:8000
+  // Untuk HP fisik / akses LAN, build dengan (port 8080 lewat portproxy):
+  //   --dart-define=API_BASE_URL=http://192.168.1.5:8080
   // Untuk production, gunakan domain publik dengan HTTPS.
   static const String baseUrl = String.fromEnvironment(
     'API_BASE_URL',

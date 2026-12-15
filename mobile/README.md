@@ -33,7 +33,7 @@ API default untuk emulator: `http://10.0.2.2:8000`.
 Build APK dengan IP LAN komputer:
 
 ```bash
-./tool/build_release.sh http://192.168.1.6:8000
+./tool/build_release.sh http://192.168.1.5:8080
 adb install -r dist/app-employee-release.apk
 adb install -r dist/app-admin-release.apk
 ```
