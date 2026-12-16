@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:attendance_mobile/providers/auth_provider.dart';
 import 'package:attendance_mobile/presentation/routes/app_routes.dart';
+import 'package:attendance_mobile/core/theme/app_theme.dart';
 import 'package:attendance_mobile/presentation/widgets/custom_button.dart';
 import 'package:attendance_mobile/presentation/widgets/custom_textfield.dart';
 
@@ -75,9 +76,9 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  const Text(
+                 Text(
                     'Sistem Absensi Karyawan',
-                    style: TextStyle(fontSize: 16, color: Colors.grey),
+                    style: TextStyle(fontSize: 16, color: AppColors.textMuted),
                   ),
                   const SizedBox(height: 48),
                   CustomTextField(

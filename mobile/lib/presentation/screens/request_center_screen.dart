@@ -202,11 +202,11 @@ class _RequestCenterScreenState extends State<RequestCenterScreen> {
                   Expanded(
                     child: Text(
                       '${request.pendingRequestCount} pengajuan menunggu persetujuan admin.',
-                      style: const TextStyle(
+                      style:TextStyle(
                         fontSize: 10.5,
                         height: 1.35,
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF92400E),
+                        color: AppColors.amber,
                       ),
                     ),
                   ),
@@ -266,7 +266,7 @@ class _RequestCenterScreenState extends State<RequestCenterScreen> {
             child: ElevatedButton.icon(
               onPressed: () => _openForm(AppRoutes.leave),
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF7C3AED),
+                backgroundColor: AppColors.primary,
                 minimumSize: const Size(0, 50),
               ),
               icon: const Icon(Icons.add_rounded, size: 20),
@@ -412,7 +412,7 @@ class _RequestCenterScreenState extends State<RequestCenterScreen> {
         decoration: BoxDecoration(
           color: selected
               ? activeColor.withOpacity(0.12)
-              : const Color(0xFFF8FAFC),
+              : AppColors.fieldFill,
           borderRadius: BorderRadius.circular(999),
           border: Border.all(
             color: selected ? activeColor.withOpacity(0.55) : AppColors.border,
@@ -490,7 +490,7 @@ class _RequestCenterScreenState extends State<RequestCenterScreen> {
             children: [
               _typeIcon(
                 Icons.event_note_rounded,
-                const Color(0xFF7C3AED),
+                AppColors.primary,
               ),
               const SizedBox(width: 11),
               Expanded(

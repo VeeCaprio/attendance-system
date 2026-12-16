@@ -104,10 +104,10 @@ class _LeaveRequestDetailScreenState extends State<LeaveRequestDetailScreen> {
           width: double.infinity,
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
-            gradient: const LinearGradient(
+            gradient:LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [Color(0xFF4C1D95), Color(0xFF7C3AED)],
+              colors: [AppColors.primaryDark, AppColors.primary],
             ),
             borderRadius: BorderRadius.circular(22),
           ),

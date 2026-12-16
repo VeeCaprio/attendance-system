@@ -96,7 +96,7 @@ class RoleSelectionScreen extends StatelessWidget {
                           icon: Icons.badge_rounded,
                           accent: AppColors.accent,
                           onTap: () {
-                            AppColors.applyLight();
+                            AppColors.applyHeliosBlue();
                             Navigator.of(context)
                                 .pushNamed(AppRoutes.karyawanLogin);
                           },
@@ -165,7 +165,7 @@ class _RoleCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: Colors.white,
+      color: AppColors.surface,
       borderRadius: BorderRadius.circular(20),
       child: InkWell(
         borderRadius: BorderRadius.circular(20),

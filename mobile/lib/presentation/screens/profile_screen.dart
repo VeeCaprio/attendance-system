@@ -175,7 +175,7 @@ class ProfileScreen extends StatelessWidget {
                           minimumSize: const Size(0, 50),
                           foregroundColor: AppColors.primary,
                           side:BorderSide(color: AppColors.border),
-                          backgroundColor: Colors.white,
+                          backgroundColor: AppColors.surface,
                         ),
                         icon: const Icon(Icons.lock_reset_rounded, size: 19),
                         label: const Text('Ganti Password'),

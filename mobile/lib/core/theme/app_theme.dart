@@ -2,10 +2,11 @@ import 'package:flutter/material.dart';
 
 /// Palet warna aplikasi.
 ///
-/// Nilai default dipakai untuk aplikasi karyawan (tema terang). Untuk panel
-/// admin, [AppColors.applyHelios] mengganti seluruh palet ke gaya Helios
-/// (kanvas gelap pekat + aksen pink/magenta) sehingga semua layar dan widget
-/// yang membaca warna dari sini ikut berubah tanpa menyentuh satu per satu.
+/// Kedua aplikasi memakai gaya Helios (kanvas gelap pekat + kartu translusen),
+/// hanya beda aksen: panel admin [AppColors.applyHelios] (rose/pink) dan
+/// aplikasi karyawan [AppColors.applyHeliosBlue] (biru). Semua layar dan
+/// widget membaca warna dari sini sehingga ikut berubah tanpa menyentuh
+/// satu per satu.
 class AppColors {
   AppColors._();
 
@@ -73,23 +74,49 @@ class AppColors {
     fieldFill = const Color(0x14FFFFFF); // putih 8%
     chipFill = const Color(0x14FFFFFF);
   }
+
+  /// Terapkan palet Helios untuk aplikasi karyawan: kanvas gelap kebiruan,
+  /// kartu gelap translusen, aksen biru — gaya sama dengan panel admin,
+  /// hanya warna aksen yang berbeda.
+  static void applyHeliosBlue() {
+    primary = const Color(0xFF3B82F6); // biru
+    primaryDark = const Color(0xFF1D4ED8);
+    accent = const Color(0xFF38BDF8); // sky
+    navy = const Color(0xFF16233B); // abu kebiruan (ikon/snackbar)
+    background = const Color(0xFF060A12); // kanvas gelap kebiruan
+    surface = const Color(0xFF0F1626); // kartu gelap
+    textPrimary = const Color(0xFFF5F9FF); // teks putih kebiruan
+    textMuted = const Color(0xFFA3B2C6); // abu biru
+    border = const Color(0x17FFFFFF); // putih 9%
+    green = const Color(0xFF22C55E);
+    greenSoft = const Color(0x3322C55E);
+    amber = const Color(0xFFFBBF24);
+    amberSoft = const Color(0x33F59E0B);
+    red = const Color(0xFFEF4444);
+    redSoft = const Color(0x33EF4444);
+    blueSoft = const Color(0x3360A5FA);
+    fieldFill = const Color(0x14FFFFFF); // putih 8%
+    chipFill = const Color(0x14FFFFFF);
+  }
 }
 
 class AppTheme {
   AppTheme._();
 
   static ThemeData build({bool admin = false}) {
-    // Panel admin memakai palet Helios (gelap + pink).
+    // Kedua aplikasi memakai gaya gelap Helios: admin rose, karyawan biru.
     if (admin) {
       AppColors.applyHelios();
+    } else {
+      AppColors.applyHeliosBlue();
     }
 
     final scheme = ColorScheme.fromSeed(
       seedColor: AppColors.primary,
-      brightness: admin ? Brightness.dark : Brightness.light,
+      brightness: Brightness.dark,
     ).copyWith(
       primary: AppColors.primary,
-      secondary: admin ? AppColors.accent : const Color(0xFF0EA5E9),
+      secondary: AppColors.accent,
       surface: AppColors.surface,
       onSurface: AppColors.textPrimary,
       error: AppColors.red,

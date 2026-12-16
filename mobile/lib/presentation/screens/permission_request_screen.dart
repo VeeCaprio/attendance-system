@@ -163,7 +163,7 @@ class _PermissionRequestScreenState extends State<PermissionRequestScreen> {
                         child: Container(
                           padding: const EdgeInsets.all(14),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFF8FAFC),
+                            color: AppColors.fieldFill,
                             borderRadius: BorderRadius.circular(14),
                             border: Border.all(
                               color: _selectedDate != null
@@ -316,7 +316,7 @@ class _PermissionRequestScreenState extends State<PermissionRequestScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 13),
         decoration: BoxDecoration(
-          color: selected ? color.withOpacity(0.08) : const Color(0xFFF8FAFC),
+          color: selected ? color.withOpacity(0.08) : AppColors.fieldFill,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
             color: selected ? color : AppColors.border,

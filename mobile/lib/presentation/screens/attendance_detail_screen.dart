@@ -381,7 +381,7 @@ class _AttendanceDetailScreenState extends State<AttendanceDetailScreen> {
           errorBuilder: (context, error, stackTrace) => Container(
             width: double.infinity,
             height: 220,
-            color: const Color(0xFFF1F5F9),
+            color: AppColors.chipFill,
             child:Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [

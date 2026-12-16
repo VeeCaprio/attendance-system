@@ -127,12 +127,12 @@ class _LeaveRequestScreenState extends State<LeaveRequestScreen> {
               padding: const EdgeInsets.fromLTRB(18, 8, 18, 28),
               physics: const AlwaysScrollableScrollPhysics(),
               children: [
-                const _IntroCard(
+               _IntroCard(
                   icon: Icons.event_note_rounded,
                   title: 'Ajukan Cuti',
                   message:
                       'Isi tanggal dan alasan cuti. Pengajuan akan ditinjau oleh admin.',
-                  color: Color(0xFF7C3AED),
+                  color: AppColors.primary,
                 ),
                 const SizedBox(height: 16),
                 AppCard(
@@ -197,7 +197,7 @@ class _LeaveRequestScreenState extends State<LeaveRequestScreen> {
                         child: ElevatedButton.icon(
                           onPressed: request.isSubmittingLeave ? null : _submit,
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF7C3AED),
+                            backgroundColor: AppColors.primary,
                             minimumSize: const Size(0, 52),
                           ),
                           icon: request.isSubmittingLeave
@@ -279,7 +279,7 @@ class _LeaveRequestScreenState extends State<LeaveRequestScreen> {
       child: Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: const Color(0xFFF8FAFC),
+          color: AppColors.fieldFill,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
             color: value != null ? AppColors.primary : AppColors.border,
@@ -339,13 +339,13 @@ class _LeaveRequestScreenState extends State<LeaveRequestScreen> {
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF7C3AED).withOpacity(0.10),
+                  color: AppColors.primary.withOpacity(0.10),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Icon(
+                child:Icon(
                   Icons.event_note_rounded,
                   size: 20,
-                  color: Color(0xFF7C3AED),
+                  color: AppColors.primary,
                 ),
               ),
               const SizedBox(width: 11),

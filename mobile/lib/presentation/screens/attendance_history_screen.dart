@@ -190,7 +190,7 @@ class _AttendanceHistoryScreenState extends State<AttendanceHistoryScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
         decoration: BoxDecoration(
-          color: selected ? color.withOpacity(0.12) : const Color(0xFFF8FAFC),
+          color: selected ? color.withOpacity(0.12) : AppColors.fieldFill,
           borderRadius: BorderRadius.circular(999),
           border: Border.all(
             color: selected ? color.withOpacity(0.55) : AppColors.border,

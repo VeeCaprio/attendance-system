@@ -274,11 +274,11 @@ class GradientHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Kepala panel admin memakai gradien Helios: gelap pekat dengan
-    // kilau magenta/rose (konsisten dengan panel web).
+    // Kepala memakai gradien Helios: gelap pekat dengan kilau — rose untuk
+    // admin, biru untuk karyawan.
     final colors = admin
         ? const [Color(0xFF1A0B12), Color(0xFF3B1430), Color(0xFF9D2B62)]
-        : const [Color(0xFF172554), Color(0xFF1D4ED8), Color(0xFF2563EB)];
+        : const [Color(0xFF0A1226), Color(0xFF16336E), Color(0xFF2F6BE0)];
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
@@ -492,13 +492,13 @@ class InitialsAvatar extends StatelessWidget {
         .join();
     return CircleAvatar(
       radius: radius,
-      backgroundColor: admin ? AppColors.accent : Colors.white,
+      backgroundColor: admin ? AppColors.accent : AppColors.primary,
       child: Text(
         initials.isEmpty ? '?' : initials,
         style: TextStyle(
           fontSize: radius * 0.7,
           fontWeight: FontWeight.w800,
-          color: admin ? Colors.white : AppColors.primary,
+          color: Colors.white,
         ),
       ),
     );

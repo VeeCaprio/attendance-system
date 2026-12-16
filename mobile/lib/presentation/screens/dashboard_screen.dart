@@ -206,7 +206,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             icon: Icons.event_note_rounded,
                             label: 'Buat Cuti',
                             subtitle: 'Ajukan cuti',
-                            color: const Color(0xFF7C3AED),
+                            color: AppColors.primary,
                             onTap: () => _openForm(context, AppRoutes.leave),
                           ),
                           QuickActionTile(
@@ -271,9 +271,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
         builder: (context, request, child) => NavigationBar(
           selectedIndex: 0,
           height: 68,
-          backgroundColor: Colors.white,
-          surfaceTintColor: Colors.white,
-          indicatorColor: AppColors.primary.withOpacity(0.10),
+          backgroundColor: AppColors.surface,
+          surfaceTintColor: Colors.transparent,
+          indicatorColor: AppColors.primary.withOpacity(0.22),
           onDestinationSelected: (index) {
             switch (index) {
               case 1:
@@ -560,7 +560,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           Container(
             padding: const EdgeInsets.symmetric(vertical: 14),
             decoration: BoxDecoration(
-              color: const Color(0xFFF8FAFC),
+              color: AppColors.fieldFill,
               borderRadius: BorderRadius.circular(14),
               border: Border.all(color: AppColors.border),
             ),

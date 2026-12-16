@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:attendance_mobile/core/theme/app_theme.dart';
 
 class CustomTextField extends StatelessWidget {
   final String label;
@@ -39,14 +40,14 @@ class CustomTextField extends StatelessWidget {
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: Colors.grey.shade300),
+          borderSide: BorderSide(color: AppColors.border),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Colors.indigo),
+          borderSide: BorderSide(color: AppColors.primary),
         ),
         filled: true,
-        fillColor: Colors.grey.shade50,
+        fillColor: AppColors.fieldFill,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 16,
           vertical: 16,

@@ -21,10 +21,11 @@ class AuthShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Gradien login admin mengikuti gaya Helios (gelap + kilau magenta).
+    // Gradien login mengikuti gaya Helios: gelap + kilau — magenta untuk
+    // admin, biru untuk karyawan.
     final colors = admin
         ? const [Color(0xFF150A10), Color(0xFF2C1224), Color(0xFF8E2A5E)]
-        : const [Color(0xFF172554), Color(0xFF1D4ED8), Color(0xFF2563EB)];
+        : const [Color(0xFF0A1226), Color(0xFF16336E), Color(0xFF2F6BE0)];
 
     return Scaffold(
       body: Container(
@@ -84,7 +85,7 @@ class AuthShell extends StatelessWidget {
                           child: Icon(
                             icon,
                             size: 34,
-                            color: admin ? AppColors.accent : Colors.white,
+                            color: AppColors.accent,
                           ),
                         ),
                         const SizedBox(height: 20),
@@ -111,8 +112,8 @@ class AuthShell extends StatelessWidget {
                         Container(
                           padding: const EdgeInsets.all(22),
                           decoration: BoxDecoration(
-                            // Kartu form: gelap untuk admin Helios, putih karyawan.
-                            color: admin ? AppColors.surface : Colors.white,
+                            // Kartu form gelap translusen (Helios).
+                            color: AppColors.surface,
                             borderRadius: BorderRadius.circular(26),
                             boxShadow: const [
                               BoxShadow(

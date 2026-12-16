@@ -363,7 +363,7 @@ class _CheckInScreenState extends State<CheckInScreen> {
                   width: double.infinity,
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF8FAFC),
+                    color: AppColors.fieldFill,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(color: AppColors.border),
                   ),
@@ -438,7 +438,7 @@ class _CheckInScreenState extends State<CheckInScreen> {
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(13),
                       ),
-                      backgroundColor: Colors.white,
+                      backgroundColor: AppColors.surface,
                     ),
                     icon: _isGettingLocation
                         ? const SizedBox(
@@ -501,7 +501,7 @@ class _CheckInScreenState extends State<CheckInScreen> {
                     height: 210,
                     width: double.infinity,
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF8FAFC),
+                      color: AppColors.fieldFill,
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(
                         color: _photoFile != null
@@ -727,7 +727,7 @@ class _CheckInScreenState extends State<CheckInScreen> {
               width: double.infinity,
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: const Color(0xFFF8FAFC),
+                color: AppColors.fieldFill,
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: AppColors.border),
               ),
@@ -793,7 +793,7 @@ class _CheckInScreenState extends State<CheckInScreen> {
         curve: Curves.easeOut,
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
         decoration: BoxDecoration(
-          color: selected ? color.withOpacity(0.08) : const Color(0xFFF8FAFC),
+          color: selected ? color.withOpacity(0.08) : AppColors.fieldFill,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
             color: selected ? color.withOpacity(0.7) : AppColors.border,
@@ -831,7 +831,7 @@ class _CheckInScreenState extends State<CheckInScreen> {
                       ),
                       if (isDefault) _miniBadge('Default', AppColors.primary),
                       if (shift.isOvernight)
-                        _miniBadge('+1 hari', const Color(0xFF6D28D9)),
+                        _miniBadge('+1 hari', AppColors.primary),
                     ],
                   ),
                   const SizedBox(height: 2),
@@ -891,7 +891,7 @@ class _CheckInScreenState extends State<CheckInScreen> {
       case 'siang':
         return const Color(0xFF2563EB);
       case 'malam':
-        return const Color(0xFF6D28D9);
+        return AppColors.primary;
       default:
         return AppColors.primary;
     }
@@ -920,7 +920,7 @@ class _CheckInScreenState extends State<CheckInScreen> {
         ? const [Color(0xFF7F1D1D), Color(0xFFDC2626)]
         : isCompleted
             ? const [Color(0xFF14532D), Color(0xFF16A34A)]
-            : const [Color(0xFF172554), Color(0xFF1D4ED8), Color(0xFF2563EB)];
+            : const [Color(0xFF0A1226), Color(0xFF16336E), Color(0xFF2F6BE0)];
     final title = isCompleted
         ? 'Absensi Selesai'
         : isCheckOut
