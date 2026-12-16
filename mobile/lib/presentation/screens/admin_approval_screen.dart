@@ -44,6 +44,8 @@ class _AdminApprovalScreenState extends State<AdminApprovalScreen> {
       initialIndex: widget.initialTab.clamp(0, 1),
       child: Scaffold(
         appBar: AppBar(
+          backgroundColor: AppColors.background,
+          surfaceTintColor: Colors.transparent,
           title: const Text('Persetujuan'),
           actions: [
             IconButton(
@@ -194,7 +196,7 @@ class _AdminApprovalScreenState extends State<AdminApprovalScreen> {
                 decoration: BoxDecoration(
                   color: isSelected
                       ? color.withOpacity(0.12)
-                      : const Color(0xFFF8FAFC),
+                      : AppColors.fieldFill,
                   borderRadius: BorderRadius.circular(999),
                   border: Border.all(
                     color:
@@ -236,7 +238,7 @@ class _AdminApprovalScreenState extends State<AdminApprovalScreen> {
       decoration: BoxDecoration(
         color: isPending
             ? AppColors.primary.withOpacity(0.06)
-            : const Color(0xFFF8FAFC),
+            : AppColors.fieldFill,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
           color: isPending ? Colors.transparent : AppColors.border,
@@ -295,7 +297,7 @@ class _AdminApprovalScreenState extends State<AdminApprovalScreen> {
                       leave.employeeName ?? 'Karyawan',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style:TextStyle(
                         fontSize: 13.5,
                         fontWeight: FontWeight.w800,
                         color: AppColors.textPrimary,
@@ -304,7 +306,7 @@ class _AdminApprovalScreenState extends State<AdminApprovalScreen> {
                     const SizedBox(height: 2),
                     Text(
                       leave.employeeDivision ?? 'Tanpa divisi',
-                      style: const TextStyle(
+                      style:TextStyle(
                         fontSize: 10.5,
                         color: AppColors.textMuted,
                       ),
@@ -323,7 +325,7 @@ class _AdminApprovalScreenState extends State<AdminApprovalScreen> {
             width: double.infinity,
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: const Color(0xFFF8FAFC),
+              color: AppColors.fieldFill,
               borderRadius: BorderRadius.circular(12),
               border: Border.all(color: AppColors.border),
             ),
@@ -332,16 +334,16 @@ class _AdminApprovalScreenState extends State<AdminApprovalScreen> {
               children: [
                 Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.event_note_rounded,
                       size: 15,
-                      color: Color(0xFF7C3AED),
+                      color: AppColors.accent,
                     ),
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
                         '${dateFormat.format(leave.startDate)} - ${dateFormat.format(leave.endDate)}',
-                        style: const TextStyle(
+                        style:TextStyle(
                           fontSize: 12.5,
                           fontWeight: FontWeight.w800,
                           color: AppColors.textPrimary,
@@ -353,7 +355,7 @@ class _AdminApprovalScreenState extends State<AdminApprovalScreen> {
                 const SizedBox(height: 6),
                 Text(
                   leave.reason,
-                  style: const TextStyle(
+                  style:TextStyle(
                     fontSize: 11.5,
                     height: 1.45,
                     color: AppColors.textMuted,
@@ -362,7 +364,7 @@ class _AdminApprovalScreenState extends State<AdminApprovalScreen> {
                 const SizedBox(height: 6),
                 Text(
                   'Diajukan ${Formatters.dateTime(leave.createdAt)}',
-                  style: const TextStyle(
+                  style:TextStyle(
                     fontSize: 10,
                     color: AppColors.textMuted,
                   ),
@@ -371,7 +373,7 @@ class _AdminApprovalScreenState extends State<AdminApprovalScreen> {
                   const SizedBox(height: 3),
                   Text(
                     'Diproses ${Formatters.dateTime(leave.updatedAt)}',
-                    style: const TextStyle(
+                    style:TextStyle(
                       fontSize: 10,
                       color: AppColors.textMuted,
                     ),
@@ -399,7 +401,7 @@ class _AdminApprovalScreenState extends State<AdminApprovalScreen> {
                             ),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppColors.red,
-                      side: const BorderSide(color: AppColors.red),
+                      side:BorderSide(color: AppColors.red),
                       minimumSize: const Size(0, 44),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
@@ -478,7 +480,7 @@ class _AdminApprovalScreenState extends State<AdminApprovalScreen> {
                       permission.employeeName ?? 'Karyawan',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style:TextStyle(
                         fontSize: 13.5,
                         fontWeight: FontWeight.w800,
                         color: AppColors.textPrimary,
@@ -487,7 +489,7 @@ class _AdminApprovalScreenState extends State<AdminApprovalScreen> {
                     const SizedBox(height: 2),
                     Text(
                       permission.employeeDivision ?? 'Tanpa divisi',
-                      style: const TextStyle(
+                      style:TextStyle(
                         fontSize: 10.5,
                         color: AppColors.textMuted,
                       ),
@@ -506,7 +508,7 @@ class _AdminApprovalScreenState extends State<AdminApprovalScreen> {
             width: double.infinity,
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: const Color(0xFFF8FAFC),
+              color: AppColors.fieldFill,
               borderRadius: BorderRadius.circular(12),
               border: Border.all(color: AppColors.border),
             ),
@@ -537,7 +539,7 @@ class _AdminApprovalScreenState extends State<AdminApprovalScreen> {
                         permission.date,
                         pattern: 'dd MMM yyyy',
                       ),
-                      style: const TextStyle(
+                      style:TextStyle(
                         fontSize: 11.5,
                         fontWeight: FontWeight.w600,
                         color: AppColors.textMuted,
@@ -548,7 +550,7 @@ class _AdminApprovalScreenState extends State<AdminApprovalScreen> {
                 const SizedBox(height: 6),
                 Text(
                   permission.reason,
-                  style: const TextStyle(
+                  style:TextStyle(
                     fontSize: 11.5,
                     height: 1.45,
                     color: AppColors.textMuted,
@@ -557,7 +559,7 @@ class _AdminApprovalScreenState extends State<AdminApprovalScreen> {
                 const SizedBox(height: 6),
                 Text(
                   'Diajukan ${Formatters.dateTime(permission.createdAt)}',
-                  style: const TextStyle(
+                  style:TextStyle(
                     fontSize: 10,
                     color: AppColors.textMuted,
                   ),
@@ -566,7 +568,7 @@ class _AdminApprovalScreenState extends State<AdminApprovalScreen> {
                   const SizedBox(height: 3),
                   Text(
                     'Diproses ${Formatters.dateTime(permission.updatedAt)}',
-                    style: const TextStyle(
+                    style:TextStyle(
                       fontSize: 10,
                       color: AppColors.textMuted,
                     ),
@@ -593,7 +595,7 @@ class _AdminApprovalScreenState extends State<AdminApprovalScreen> {
                             ),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppColors.red,
-                      side: const BorderSide(color: AppColors.red),
+                      side:BorderSide(color: AppColors.red),
                       minimumSize: const Size(0, 44),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),

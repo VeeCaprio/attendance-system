@@ -1,39 +1,99 @@
 import 'package:flutter/material.dart';
 
+/// Palet warna aplikasi.
+///
+/// Nilai default dipakai untuk aplikasi karyawan (tema terang). Untuk panel
+/// admin, [AppColors.applyHelios] mengganti seluruh palet ke gaya Helios
+/// (kanvas gelap pekat + aksen pink/magenta) sehingga semua layar dan widget
+/// yang membaca warna dari sini ikut berubah tanpa menyentuh satu per satu.
 class AppColors {
   AppColors._();
 
-  static const Color primary = Color(0xFF1D4ED8);
-  static const Color primaryDark = Color(0xFF172554);
-  static const Color accent = Color(0xFF06B6D4);
-  static const Color navy = Color(0xFF0F172A);
-  static const Color background = Color(0xFFF4F7FB);
-  static const Color surface = Colors.white;
-  static const Color textPrimary = Color(0xFF0F172A);
-  static const Color textMuted = Color(0xFF64748B);
-  static const Color border = Color(0xFFE2E8F0);
-  static const Color green = Color(0xFF16A34A);
-  static const Color greenSoft = Color(0xFFDCFCE7);
-  static const Color amber = Color(0xFFF59E0B);
-  static const Color amberSoft = Color(0xFFFEF3C7);
-  static const Color red = Color(0xFFDC2626);
-  static const Color redSoft = Color(0xFFFEE2E2);
-  static const Color blueSoft = Color(0xFFDBEAFE);
+  // -- Tema terang (karyawan) --------------------------------------------
+  static Color primary = const Color(0xFF1D4ED8);
+  static Color primaryDark = const Color(0xFF172554);
+  static Color accent = const Color(0xFF06B6D4);
+  static Color navy = const Color(0xFF0F172A);
+  static Color background = const Color(0xFFF4F7FB);
+  static Color surface = Colors.white;
+  static Color textPrimary = const Color(0xFF0F172A);
+  static Color textMuted = const Color(0xFF64748B);
+  static Color border = const Color(0xFFE2E8F0);
+  static Color green = const Color(0xFF16A34A);
+  static Color greenSoft = const Color(0xFFDCFCE7);
+  static Color amber = const Color(0xFFF59E0B);
+  static Color amberSoft = const Color(0xFFFEF3C7);
+  static Color red = const Color(0xFFDC2626);
+  static Color redSoft = const Color(0xFFFEE2E2);
+  static Color blueSoft = const Color(0xFFDBEAFE);
+  static Color fieldFill = const Color(0xFFF8FAFC);
+  static Color chipFill = const Color(0xFFF1F5F9);
+
+  /// Kembalikan palet ke tema terang default (karyawan).
+  static void applyLight() {
+    primary = const Color(0xFF1D4ED8);
+    primaryDark = const Color(0xFF172554);
+    accent = const Color(0xFF06B6D4);
+    navy = const Color(0xFF0F172A);
+    background = const Color(0xFFF4F7FB);
+    surface = Colors.white;
+    textPrimary = const Color(0xFF0F172A);
+    textMuted = const Color(0xFF64748B);
+    border = const Color(0xFFE2E8F0);
+    green = const Color(0xFF16A34A);
+    greenSoft = const Color(0xFFDCFCE7);
+    amber = const Color(0xFFF59E0B);
+    amberSoft = const Color(0xFFFEF3C7);
+    red = const Color(0xFFDC2626);
+    redSoft = const Color(0xFFFEE2E2);
+    blueSoft = const Color(0xFFDBEAFE);
+    fieldFill = const Color(0xFFF8FAFC);
+    chipFill = const Color(0xFFF1F5F9);
+  }
+
+  /// Terapkan palet Helios untuk panel admin: kanvas hitam pekat, kartu
+  /// gelap translusen, aksen rose/pink — konsisten dengan panel web admin.
+  static void applyHelios() {
+    primary = const Color(0xFFF43F5E); // rose
+    primaryDark = const Color(0xFF9D174D);
+    accent = const Color(0xFFEC4899); // pink
+    navy = const Color(0xFF3A2431); // abu keunguan (ikon/snackbar)
+    background = const Color(0xFF0A0709); // kanvas gelap
+    surface = const Color(0xFF171019); // kartu gelap
+    textPrimary = const Color(0xFFFFF7F9); // teks putih kemerahan
+    textMuted = const Color(0xFFB7A4AD); // abu pink
+    border = const Color(0x17FFFFFF); // putih 9%
+    green = const Color(0xFF22C55E);
+    greenSoft = const Color(0x3322C55E);
+    amber = const Color(0xFFFBBF24);
+    amberSoft = const Color(0x33F59E0B);
+    red = const Color(0xFFF43F5E);
+    redSoft = const Color(0x33F43F5E);
+    blueSoft = const Color(0x3360A5FA);
+    fieldFill = const Color(0x14FFFFFF); // putih 8%
+    chipFill = const Color(0x14FFFFFF);
+  }
 }
 
 class AppTheme {
   AppTheme._();
 
   static ThemeData build({bool admin = false}) {
-    final seed = admin ? AppColors.navy : AppColors.primary;
+    // Panel admin memakai palet Helios (gelap + pink).
+    if (admin) {
+      AppColors.applyHelios();
+    }
+
     final scheme = ColorScheme.fromSeed(
-      seedColor: seed,
-      brightness: Brightness.light,
+      seedColor: AppColors.primary,
+      brightness: admin ? Brightness.dark : Brightness.light,
     ).copyWith(
-      primary: admin ? AppColors.navy : AppColors.primary,
+      primary: AppColors.primary,
       secondary: admin ? AppColors.accent : const Color(0xFF0EA5E9),
       surface: AppColors.surface,
+      onSurface: AppColors.textPrimary,
       error: AppColors.red,
+      onError: Colors.white,
     );
 
     final base = ThemeData(
@@ -69,7 +129,7 @@ class AppTheme {
 
     return base.copyWith(
       textTheme: textTheme,
-      appBarTheme: const AppBarTheme(
+      appBarTheme: AppBarTheme(
         backgroundColor: AppColors.background,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
@@ -91,24 +151,24 @@ class AppTheme {
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
-          side: const BorderSide(color: AppColors.border),
+          side: BorderSide(color: AppColors.border),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: const Color(0xFFF8FAFC),
+        fillColor: AppColors.fieldFill,
         contentPadding:
             const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-        hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 14),
-        labelStyle: const TextStyle(color: AppColors.textMuted),
+        hintStyle: TextStyle(color: AppColors.textMuted, fontSize: 14),
+        labelStyle: TextStyle(color: AppColors.textMuted),
         prefixIconColor: AppColors.textMuted,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: AppColors.border),
+          borderSide: BorderSide(color: AppColors.border),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: AppColors.border),
+          borderSide: BorderSide(color: AppColors.border),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
@@ -116,11 +176,11 @@ class AppTheme {
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: AppColors.red),
+          borderSide: BorderSide(color: AppColors.red),
         ),
         focusedErrorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: AppColors.red, width: 1.6),
+          borderSide: BorderSide(color: AppColors.red, width: 1.6),
         ),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
@@ -141,7 +201,7 @@ class AppTheme {
           textStyle: const TextStyle(fontWeight: FontWeight.w700),
         ),
       ),
-      dividerTheme: const DividerThemeData(
+      dividerTheme: DividerThemeData(
         color: AppColors.border,
         thickness: 1,
         space: 1,
@@ -155,9 +215,9 @@ class AppTheme {
         ),
       ),
       chipTheme: base.chipTheme.copyWith(
-        backgroundColor: const Color(0xFFF1F5F9),
+        backgroundColor: AppColors.chipFill,
         side: BorderSide.none,
-        labelStyle: const TextStyle(
+        labelStyle: TextStyle(
           fontWeight: FontWeight.w600,
           fontSize: 12,
           color: AppColors.textPrimary,

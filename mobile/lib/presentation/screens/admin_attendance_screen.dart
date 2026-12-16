@@ -51,6 +51,8 @@ class _AdminAttendanceScreenState extends State<AdminAttendanceScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        backgroundColor: AppColors.background,
+        surfaceTintColor: Colors.transparent,
         title: const Text('Monitor Absensi'),
         actions: [
           IconButton(
@@ -98,7 +100,7 @@ class _AdminAttendanceScreenState extends State<AdminAttendanceScreen> {
                             color: AppColors.primary.withOpacity(0.10),
                             borderRadius: BorderRadius.circular(12),
                           ),
-                          child: const Icon(
+                          child:Icon(
                             Icons.calendar_month_rounded,
                             size: 20,
                             color: AppColors.primary,
@@ -109,7 +111,7 @@ class _AdminAttendanceScreenState extends State<AdminAttendanceScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Text(
+                             Text(
                                 'Tanggal monitoring',
                                 style: TextStyle(
                                   fontSize: 10.5,
@@ -121,7 +123,7 @@ class _AdminAttendanceScreenState extends State<AdminAttendanceScreen> {
                               Text(
                                 DateFormat('EEEE, dd MMMM yyyy', 'id_ID')
                                     .format(_selectedDate),
-                                style: const TextStyle(
+                                style:TextStyle(
                                   fontSize: 14,
                                   fontWeight: FontWeight.w800,
                                   color: AppColors.textPrimary,
@@ -130,7 +132,7 @@ class _AdminAttendanceScreenState extends State<AdminAttendanceScreen> {
                             ],
                           ),
                         ),
-                        const Icon(
+                       Icon(
                           Icons.unfold_more_rounded,
                           color: AppColors.textMuted,
                         ),
@@ -227,7 +229,7 @@ class _AdminAttendanceScreenState extends State<AdminAttendanceScreen> {
         const SizedBox(height: 6),
         Text(
           value,
-          style: const TextStyle(
+          style:TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.w800,
             letterSpacing: -0.4,
@@ -237,7 +239,7 @@ class _AdminAttendanceScreenState extends State<AdminAttendanceScreen> {
         Text(
           label,
           textAlign: TextAlign.center,
-          style: const TextStyle(
+          style:TextStyle(
             fontSize: 9.5,
             fontWeight: FontWeight.w600,
             color: AppColors.textMuted,
@@ -276,7 +278,7 @@ class _AdminAttendanceScreenState extends State<AdminAttendanceScreen> {
                         name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style:TextStyle(
                           fontSize: 13.5,
                           fontWeight: FontWeight.w800,
                           color: AppColors.textPrimary,
@@ -295,7 +297,7 @@ class _AdminAttendanceScreenState extends State<AdminAttendanceScreen> {
                   subtitle.isEmpty ? 'Tanpa divisi' : subtitle,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style:TextStyle(
                     fontSize: 10.5,
                     color: AppColors.textMuted,
                   ),
@@ -303,7 +305,7 @@ class _AdminAttendanceScreenState extends State<AdminAttendanceScreen> {
                 const SizedBox(height: 7),
                 Row(
                   children: [
-                    const Icon(
+                   Icon(
                       Icons.login_rounded,
                       size: 13,
                       color: AppColors.green,
@@ -311,14 +313,14 @@ class _AdminAttendanceScreenState extends State<AdminAttendanceScreen> {
                     const SizedBox(width: 4),
                     Text(
                       Formatters.time(attendance.checkIn),
-                      style: const TextStyle(
+                      style:TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
                         color: AppColors.textPrimary,
                       ),
                     ),
                     const SizedBox(width: 14),
-                    const Icon(
+                   Icon(
                       Icons.logout_rounded,
                       size: 13,
                       color: AppColors.red,
@@ -326,7 +328,7 @@ class _AdminAttendanceScreenState extends State<AdminAttendanceScreen> {
                     const SizedBox(width: 4),
                     Text(
                       Formatters.time(attendance.checkOut),
-                      style: const TextStyle(
+                      style:TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
                         color: AppColors.textPrimary,
@@ -337,7 +339,7 @@ class _AdminAttendanceScreenState extends State<AdminAttendanceScreen> {
               ],
             ),
           ),
-          const Icon(
+         Icon(
             Icons.chevron_right_rounded,
             color: AppColors.textMuted,
           ),
@@ -368,7 +370,7 @@ class _AdminAttendanceScreenState extends State<AdminAttendanceScreen> {
     showDialog<void>(
       context: context,
       builder: (dialogContext) => Dialog(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.surface,
         insetPadding: const EdgeInsets.symmetric(horizontal: 20),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(22),
@@ -387,7 +389,7 @@ class _AdminAttendanceScreenState extends State<AdminAttendanceScreen> {
                       Expanded(
                         child: Text(
                           name,
-                          style: const TextStyle(
+                          style:TextStyle(
                             fontSize: 17,
                             fontWeight: FontWeight.w800,
                             color: AppColors.textPrimary,
@@ -404,7 +406,7 @@ class _AdminAttendanceScreenState extends State<AdminAttendanceScreen> {
                   Text(
                     '${Formatters.date(attendance.date, pattern: 'EEEE, dd MMMM yyyy')} • '
                     '${Formatters.time(attendance.checkIn)} - ${Formatters.time(attendance.checkOut)}',
-                    style: const TextStyle(
+                    style:TextStyle(
                       fontSize: 11.5,
                       color: AppColors.textMuted,
                     ),
@@ -463,8 +465,8 @@ class _AdminAttendanceScreenState extends State<AdminAttendanceScreen> {
     return Container(
       width: double.infinity,
       height: 220,
-      color: const Color(0xFFF1F5F9),
-      child: const Column(
+      color: AppColors.chipFill,
+      child:Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Icon(

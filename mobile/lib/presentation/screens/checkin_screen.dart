@@ -318,7 +318,7 @@ class _CheckInScreenState extends State<CheckInScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
+                         Text(
                             'Lokasi & Area Kantor',
                             style: TextStyle(
                               fontSize: 14,
@@ -345,13 +345,13 @@ class _CheckInScreenState extends State<CheckInScreen> {
                       ),
                     ),
                     if (_currentPosition != null)
-                      const StatusPill(
+                     StatusPill(
                         label: 'Aktif',
                         color: AppColors.green,
                         icon: Icons.check_circle_rounded,
                       )
                     else if (_mockDetected)
-                      const StatusPill(
+                     StatusPill(
                         label: 'Mock GPS',
                         color: AppColors.red,
                         icon: Icons.warning_amber_rounded,
@@ -434,7 +434,7 @@ class _CheckInScreenState extends State<CheckInScreen> {
                     style: OutlinedButton.styleFrom(
                       minimumSize: const Size(0, 46),
                       foregroundColor: AppColors.primary,
-                      side: const BorderSide(color: AppColors.border),
+                      side:BorderSide(color: AppColors.border),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(13),
                       ),
@@ -469,7 +469,7 @@ class _CheckInScreenState extends State<CheckInScreen> {
                   children: [
                     _iconBox(Icons.camera_alt_rounded, AppColors.primary),
                     const SizedBox(width: 12),
-                    const Expanded(
+                   Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -563,14 +563,14 @@ class _CheckInScreenState extends State<CheckInScreen> {
                                   color: AppColors.primary.withOpacity(0.08),
                                   shape: BoxShape.circle,
                                 ),
-                                child: const Icon(
+                                child:Icon(
                                   Icons.add_a_photo_outlined,
                                   size: 26,
                                   color: AppColors.primary,
                                 ),
                               ),
                               const SizedBox(height: 12),
-                              const Text(
+                             Text(
                                 'Tap untuk ambil foto',
                                 style: TextStyle(
                                   fontSize: 13,
@@ -579,7 +579,7 @@ class _CheckInScreenState extends State<CheckInScreen> {
                                 ),
                               ),
                               const SizedBox(height: 3),
-                              const Text(
+                             Text(
                                 'Kamera wajib • tanpa galeri',
                                 style: TextStyle(
                                   fontSize: 11,
@@ -599,7 +599,7 @@ class _CheckInScreenState extends State<CheckInScreen> {
               color: AppColors.greenSoft,
               child: Row(
                 children: [
-                  const Icon(
+                 Icon(
                     Icons.verified_rounded,
                     color: AppColors.green,
                     size: 22,
@@ -608,7 +608,7 @@ class _CheckInScreenState extends State<CheckInScreen> {
                   Expanded(
                     child: Text(
                       'Absensi hari ini sudah selesai. Check-out pukul ${Formatters.time(today.checkOut)}.',
-                      style: const TextStyle(
+                      style:TextStyle(
                         fontSize: 12.5,
                         fontWeight: FontWeight.w700,
                         color: AppColors.green,
@@ -650,7 +650,7 @@ class _CheckInScreenState extends State<CheckInScreen> {
               ),
             ),
           const SizedBox(height: 10),
-          const Text(
+         Text(
             'Pastikan GPS aktif, Anda berada di area kantor, dan foto diambil langsung dari kamera.',
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 11, color: AppColors.textMuted),
@@ -697,7 +697,7 @@ class _CheckInScreenState extends State<CheckInScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                   Text(
                       'Shift Kerja',
                       style: TextStyle(
                         fontSize: 14,
@@ -710,7 +710,7 @@ class _CheckInScreenState extends State<CheckInScreen> {
                       locked
                           ? 'Shift terkunci karena absensi hari ini sudah dimulai.'
                           : 'Pilih shift sesuai jadwal. Shift default Anda ditandai.',
-                      style: const TextStyle(
+                      style:TextStyle(
                         fontSize: 11.5,
                         height: 1.35,
                         color: AppColors.textMuted,
@@ -731,7 +731,7 @@ class _CheckInScreenState extends State<CheckInScreen> {
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: AppColors.border),
               ),
-              child: const Text(
+              child:Text(
                 'Daftar shift belum tersedia. Muat ulang halaman beranda untuk mencoba lagi.',
                 style: TextStyle(fontSize: 11.5, color: AppColors.textMuted),
               ),
@@ -754,7 +754,7 @@ class _CheckInScreenState extends State<CheckInScreen> {
               padding: const EdgeInsets.only(top: 2),
               child: Row(
                 children: [
-                  const Icon(
+                 Icon(
                     Icons.info_outline_rounded,
                     size: 14,
                     color: AppColors.textMuted,
@@ -763,7 +763,7 @@ class _CheckInScreenState extends State<CheckInScreen> {
                   Expanded(
                     child: Text(
                       'Absensi tercatat pada ${selected.name} (${selected.displayRange}).',
-                      style: const TextStyle(
+                      style:TextStyle(
                         fontSize: 10.5,
                         color: AppColors.textMuted,
                       ),
@@ -823,7 +823,7 @@ class _CheckInScreenState extends State<CheckInScreen> {
                     children: [
                       Text(
                         shift.shortName,
-                        style: const TextStyle(
+                        style:TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w800,
                           color: AppColors.textPrimary,
@@ -837,7 +837,7 @@ class _CheckInScreenState extends State<CheckInScreen> {
                   const SizedBox(height: 2),
                   Text(
                     '${shift.startLabel} - ${shift.endLabel}',
-                    style: const TextStyle(
+                    style:TextStyle(
                       fontSize: 11.5,
                       fontWeight: FontWeight.w600,
                       color: AppColors.textMuted,
@@ -1116,7 +1116,7 @@ class _CheckInScreenState extends State<CheckInScreen> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(
+         Icon(
             Icons.warning_amber_rounded,
             size: 16,
             color: AppColors.red,
@@ -1125,7 +1125,7 @@ class _CheckInScreenState extends State<CheckInScreen> {
           Expanded(
             child: Text(
               text,
-              style: const TextStyle(
+              style:TextStyle(
                 fontSize: 10.5,
                 height: 1.35,
                 fontWeight: FontWeight.w600,

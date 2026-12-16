@@ -117,7 +117,7 @@ class _PermissionRequestScreenState extends State<PermissionRequestScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
+                     Text(
                         'Jenis Pengajuan',
                         style: TextStyle(
                           fontSize: 14,
@@ -148,7 +148,7 @@ class _PermissionRequestScreenState extends State<PermissionRequestScreen> {
                         ],
                       ),
                       const SizedBox(height: 16),
-                      const Text(
+                     Text(
                         'Tanggal',
                         style: TextStyle(
                           fontSize: 14,
@@ -173,7 +173,7 @@ class _PermissionRequestScreenState extends State<PermissionRequestScreen> {
                           ),
                           child: Row(
                             children: [
-                              const Icon(
+                             Icon(
                                 Icons.calendar_today_rounded,
                                 size: 18,
                                 color: AppColors.primary,
@@ -194,7 +194,7 @@ class _PermissionRequestScreenState extends State<PermissionRequestScreen> {
                                   ),
                                 ),
                               ),
-                              const Icon(
+                             Icon(
                                 Icons.chevron_right_rounded,
                                 color: AppColors.textMuted,
                               ),
@@ -203,7 +203,7 @@ class _PermissionRequestScreenState extends State<PermissionRequestScreen> {
                         ),
                       ),
                       const SizedBox(height: 16),
-                      const Text(
+                     Text(
                         'Alasan',
                         style: TextStyle(
                           fontSize: 14,
@@ -378,7 +378,7 @@ class _PermissionRequestScreenState extends State<PermissionRequestScreen> {
                   children: [
                     Text(
                       permission.type == 'sakit' ? 'Sakit' : 'Izin',
-                      style: const TextStyle(
+                      style:TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w800,
                         color: AppColors.textPrimary,
@@ -388,7 +388,7 @@ class _PermissionRequestScreenState extends State<PermissionRequestScreen> {
                     Text(
                       DateFormat('dd MMM yyyy', 'id_ID')
                           .format(permission.date),
-                      style: const TextStyle(
+                      style:TextStyle(
                         fontSize: 10.5,
                         color: AppColors.textMuted,
                       ),
@@ -407,7 +407,7 @@ class _PermissionRequestScreenState extends State<PermissionRequestScreen> {
             permission.reason,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
+            style:TextStyle(
               fontSize: 12,
               height: 1.4,
               color: AppColors.textMuted,

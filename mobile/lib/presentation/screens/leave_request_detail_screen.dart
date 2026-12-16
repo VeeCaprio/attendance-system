@@ -213,7 +213,7 @@ class _LeaveRequestDetailScreenState extends State<LeaveRequestDetailScreen> {
         AppCard(
           child: Text(
             leave.reason,
-            style: const TextStyle(
+            style:TextStyle(
               fontSize: 13,
               height: 1.6,
               color: AppColors.textPrimary,
@@ -290,7 +290,7 @@ class _LeaveRequestDetailScreenState extends State<LeaveRequestDetailScreen> {
                 const SizedBox(height: 2),
                 Text(
                   message,
-                  style: const TextStyle(
+                  style:TextStyle(
                     fontSize: 11,
                     height: 1.45,
                     color: AppColors.textMuted,

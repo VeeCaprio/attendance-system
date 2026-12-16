@@ -137,7 +137,7 @@ class _AnnouncementDetailScreenState extends State<AnnouncementDetailScreen> {
         AppCard(
           child: Text(
             announcement.content,
-            style: const TextStyle(
+            style:TextStyle(
               fontSize: 13.5,
               height: 1.7,
               color: AppColors.textPrimary,

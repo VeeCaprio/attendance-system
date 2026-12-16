@@ -139,7 +139,7 @@ class _LeaveRequestScreenState extends State<LeaveRequestScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
+                     Text(
                         'Periode Cuti',
                         style: TextStyle(
                           fontSize: 14,
@@ -170,7 +170,7 @@ class _LeaveRequestScreenState extends State<LeaveRequestScreen> {
                         ],
                       ),
                       const SizedBox(height: 16),
-                      const Text(
+                     Text(
                         'Alasan Cuti',
                         style: TextStyle(
                           fontSize: 14,
@@ -295,7 +295,7 @@ class _LeaveRequestScreenState extends State<LeaveRequestScreen> {
                 Expanded(
                   child: Text(
                     label,
-                    style: const TextStyle(
+                    style:TextStyle(
                       fontSize: 10.5,
                       fontWeight: FontWeight.w600,
                       color: AppColors.textMuted,
@@ -355,7 +355,7 @@ class _LeaveRequestScreenState extends State<LeaveRequestScreen> {
                   children: [
                     Text(
                       '${dateFormat.format(leave.startDate)} - ${dateFormat.format(leave.endDate)}',
-                      style: const TextStyle(
+                      style:TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w800,
                         color: AppColors.textPrimary,
@@ -364,7 +364,7 @@ class _LeaveRequestScreenState extends State<LeaveRequestScreen> {
                     const SizedBox(height: 2),
                     Text(
                       'Diajukan ${Formatters.dateTime(leave.createdAt, pattern: 'dd MMM yyyy')}',
-                      style: const TextStyle(
+                      style:TextStyle(
                         fontSize: 10.5,
                         color: AppColors.textMuted,
                       ),
@@ -380,7 +380,7 @@ class _LeaveRequestScreenState extends State<LeaveRequestScreen> {
             leave.reason,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
+            style:TextStyle(
               fontSize: 12,
               height: 1.4,
               color: AppColors.textMuted,

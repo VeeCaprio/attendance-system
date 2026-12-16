@@ -94,7 +94,7 @@ class _AnnouncementScreenState extends State<AnnouncementScreen> {
                   color: AppColors.amber.withOpacity(0.12),
                   borderRadius: BorderRadius.circular(13),
                 ),
-                child: const Icon(
+                child:Icon(
                   Icons.campaign_rounded,
                   size: 21,
                   color: AppColors.amber,
@@ -106,7 +106,7 @@ class _AnnouncementScreenState extends State<AnnouncementScreen> {
                   announcement.title,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style:TextStyle(
                     fontSize: 14.5,
                     fontWeight: FontWeight.w800,
                     color: AppColors.textPrimary,
@@ -114,7 +114,7 @@ class _AnnouncementScreenState extends State<AnnouncementScreen> {
                   ),
                 ),
               ),
-              const Icon(
+             Icon(
                 Icons.chevron_right_rounded,
                 color: AppColors.textMuted,
               ),
@@ -125,7 +125,7 @@ class _AnnouncementScreenState extends State<AnnouncementScreen> {
             announcement.content,
             maxLines: 3,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
+            style:TextStyle(
               fontSize: 12,
               height: 1.5,
               color: AppColors.textMuted,
@@ -134,7 +134,7 @@ class _AnnouncementScreenState extends State<AnnouncementScreen> {
           const SizedBox(height: 12),
           Row(
             children: [
-              const Icon(
+             Icon(
                 Icons.schedule_rounded,
                 size: 13,
                 color: AppColors.textMuted,
@@ -142,7 +142,7 @@ class _AnnouncementScreenState extends State<AnnouncementScreen> {
               const SizedBox(width: 5),
               Text(
                 Formatters.dateTime(announcement.createdAt),
-                style: const TextStyle(
+                style:TextStyle(
                   fontSize: 10.5,
                   fontWeight: FontWeight.w600,
                   color: AppColors.textMuted,

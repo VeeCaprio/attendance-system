@@ -174,7 +174,7 @@ class ProfileScreen extends StatelessWidget {
                         style: OutlinedButton.styleFrom(
                           minimumSize: const Size(0, 50),
                           foregroundColor: AppColors.primary,
-                          side: const BorderSide(color: AppColors.border),
+                          side:BorderSide(color: AppColors.border),
                           backgroundColor: Colors.white,
                         ),
                         icon: const Icon(Icons.lock_reset_rounded, size: 19),
@@ -206,7 +206,7 @@ class ProfileScreen extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 12),
-                    const Center(
+                   Center(
                       child: Text(
                         'AttendanceSys • Sistem Absensi Karyawan',
                         style: TextStyle(

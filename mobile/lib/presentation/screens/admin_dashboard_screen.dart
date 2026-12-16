@@ -74,7 +74,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                                               ),
                                             ),
                                           ),
-                                          child: const Text(
+                                          child:Text(
                                             'ADMIN PANEL',
                                             style: TextStyle(
                                               fontSize: 9,
@@ -209,7 +209,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                               label: 'Menunggu',
                               value: '${summary.pendingTotal}',
                               icon: Icons.pending_actions_rounded,
-                              color: const Color(0xFF7C3AED),
+                              color: AppColors.accent,
                             ),
                           ],
                         ),
@@ -226,7 +226,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                             children: [
                               _approvalRow(
                                 icon: Icons.event_note_rounded,
-                                color: const Color(0xFF7C3AED),
+                                color: AppColors.accent,
                                 label: 'Pengajuan Cuti',
                                 count: summary.pendingLeave,
                                 onTap: () => _openApproval(context),
@@ -243,7 +243,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                           ),
                         ),
                         if (summary.pendingTotal == 0)
-                          const Padding(
+                         Padding(
                             padding: EdgeInsets.fromLTRB(4, 8, 4, 0),
                             child: Row(
                               children: [
@@ -274,7 +274,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                               .pushNamed(AppRoutes.adminAttendance),
                         ),
                         if (summary.todayAttendances.isEmpty)
-                          const AppCard(
+                         AppCard(
                             child: Row(
                               children: [
                                 Icon(
@@ -321,7 +321,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                               icon: Icons.insights_rounded,
                               label: 'Rekap Bulanan',
                               subtitle: 'Statistik & alpha',
-                              color: const Color(0xFF0F766E),
+                              color: AppColors.primary,
                               onTap: () => Navigator.of(context)
                                   .pushNamed(AppRoutes.adminRecap),
                             ),
@@ -329,7 +329,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                               icon: Icons.fact_check_outlined,
                               label: 'Persetujuan',
                               subtitle: 'Cuti & izin',
-                              color: const Color(0xFF7C3AED),
+                              color: AppColors.accent,
                               onTap: () => _openApproval(context),
                             ),
                             QuickActionTile(
@@ -377,8 +377,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
       bottomNavigationBar: NavigationBar(
         selectedIndex: 0,
         height: 68,
-        backgroundColor: Colors.white,
-        surfaceTintColor: Colors.white,
+        backgroundColor: AppColors.surface,
+        surfaceTintColor: Colors.transparent,
         indicatorColor: AppColors.accent.withOpacity(0.14),
         onDestinationSelected: (index) {
           switch (index) {
@@ -438,14 +438,14 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                   color: AppColors.primary.withOpacity(0.10),
                   borderRadius: BorderRadius.circular(11),
                 ),
-                child: const Icon(
+                child:Icon(
                   Icons.insights_rounded,
                   size: 20,
                   color: AppColors.primary,
                 ),
               ),
               const SizedBox(width: 12),
-              const Expanded(
+             Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -470,7 +470,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
               ),
               Text(
                 '${(ratio * 100).round()}%',
-                style: const TextStyle(
+                style:TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w800,
                   letterSpacing: -0.4,
@@ -486,7 +486,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
               value: ratio.toDouble(),
               minHeight: 9,
               backgroundColor: AppColors.border,
-              valueColor: const AlwaysStoppedAnimation<Color>(
+              valueColor: AlwaysStoppedAnimation<Color>(
                 AppColors.primary,
               ),
             ),
@@ -497,7 +497,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
               Expanded(
                 child: Text(
                   '$present dari $active karyawan sudah masuk',
-                  style: const TextStyle(
+                  style:TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
                     color: AppColors.textMuted,
@@ -542,7 +542,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
             Expanded(
               child: Text(
                 label,
-                style: const TextStyle(
+                style:TextStyle(
                   fontSize: 12.5,
                   fontWeight: FontWeight.w700,
                   color: AppColors.textPrimary,
@@ -554,7 +554,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
               color: count > 0 ? AppColors.amber : AppColors.textMuted,
             ),
             const SizedBox(width: 4),
-            const Icon(
+           Icon(
               Icons.chevron_right_rounded,
               size: 20,
               color: AppColors.textMuted,
@@ -588,7 +588,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                   name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style:TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w800,
                     color: AppColors.textPrimary,
@@ -599,7 +599,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                   subtitle.isEmpty ? 'Tanpa divisi' : subtitle,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style:TextStyle(
                     fontSize: 10.5,
                     color: AppColors.textMuted,
                   ),
@@ -613,7 +613,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
             children: [
               Text(
                 Formatters.time(attendance.checkIn),
-                style: const TextStyle(
+                style:TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w800,
                   color: AppColors.textPrimary,

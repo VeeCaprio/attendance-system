@@ -97,7 +97,7 @@ class _AuthWrapperState extends State<AuthWrapper> {
                   color: AppColors.primary.withOpacity(0.10),
                   borderRadius: BorderRadius.circular(22),
                 ),
-                child: const Icon(
+                child:Icon(
                   Icons.fact_check_rounded,
                   size: 36,
                   color: AppColors.primary,

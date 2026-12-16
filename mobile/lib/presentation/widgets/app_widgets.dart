@@ -6,7 +6,7 @@ class AppCard extends StatelessWidget {
   final EdgeInsetsGeometry padding;
   final EdgeInsetsGeometry margin;
   final VoidCallback? onTap;
-  final Color color;
+  final Color? color;
 
   const AppCard({
     super.key,
@@ -14,7 +14,7 @@ class AppCard extends StatelessWidget {
     this.padding = const EdgeInsets.all(18),
     this.margin = EdgeInsets.zero,
     this.onTap,
-    this.color = AppColors.surface,
+    this.color,
   });
 
   @override
@@ -23,7 +23,7 @@ class AppCard extends StatelessWidget {
     return Container(
       margin: margin,
       decoration: BoxDecoration(
-        color: color,
+        color: color ?? AppColors.surface,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: AppColors.border),
         boxShadow: const [
@@ -71,7 +71,7 @@ class SectionTitle extends StatelessWidget {
           Expanded(
             child: Text(
               title,
-              style: const TextStyle(
+              style:TextStyle(
                 fontSize: 17,
                 fontWeight: FontWeight.w800,
                 letterSpacing: -0.2,
@@ -175,7 +175,7 @@ class StatCard extends StatelessWidget {
           const SizedBox(height: 12),
           Text(
             value,
-            style: const TextStyle(
+            style:TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.w800,
               letterSpacing: -0.5,
@@ -185,7 +185,7 @@ class StatCard extends StatelessWidget {
           const SizedBox(height: 2),
           Text(
             label,
-            style: const TextStyle(
+            style:TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w600,
               color: AppColors.textMuted,
@@ -236,7 +236,7 @@ class QuickActionTile extends StatelessWidget {
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
+            style:TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w800,
               color: AppColors.textPrimary,
@@ -248,7 +248,7 @@ class QuickActionTile extends StatelessWidget {
               subtitle!,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
+              style:TextStyle(
                 fontSize: 10.5,
                 color: AppColors.textMuted,
               ),
@@ -274,8 +274,10 @@ class GradientHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Kepala panel admin memakai gradien Helios: gelap pekat dengan
+    // kilau magenta/rose (konsisten dengan panel web).
     final colors = admin
-        ? const [Color(0xFF0F172A), Color(0xFF1E293B), Color(0xFF0E7490)]
+        ? const [Color(0xFF1A0B12), Color(0xFF3B1430), Color(0xFF9D2B62)]
         : const [Color(0xFF172554), Color(0xFF1D4ED8), Color(0xFF2563EB)];
     return Container(
       width: double.infinity,
@@ -354,7 +356,7 @@ class EmptyState extends StatelessWidget {
             Text(
               title,
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style:TextStyle(
                 fontSize: 17,
                 fontWeight: FontWeight.w800,
                 color: AppColors.textPrimary,
@@ -364,7 +366,7 @@ class EmptyState extends StatelessWidget {
             Text(
               message,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: AppColors.textMuted, height: 1.45),
+              style: TextStyle(color: AppColors.textMuted, height: 1.45),
             ),
             if (actionLabel != null) ...[
               const SizedBox(height: 16),
@@ -443,7 +445,7 @@ class InfoRow extends StatelessWidget {
               children: [
                 Text(
                   label,
-                  style: const TextStyle(
+                  style:TextStyle(
                     fontSize: 11,
                     color: AppColors.textMuted,
                     fontWeight: FontWeight.w600,
@@ -452,7 +454,7 @@ class InfoRow extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   value,
-                  style: const TextStyle(
+                  style:TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
                     color: AppColors.textPrimary,

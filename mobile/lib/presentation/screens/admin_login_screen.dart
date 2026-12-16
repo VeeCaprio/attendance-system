@@ -95,7 +95,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
               ],
             ),
             const SizedBox(height: 14),
-            const Text(
+           Text(
               'Masuk ke panel',
               style: TextStyle(
                 fontSize: 22,
@@ -105,7 +105,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
               ),
             ),
             const SizedBox(height: 4),
-            const Text(
+           Text(
               'Gunakan akun admin yang terdaftar.',
               style: TextStyle(fontSize: 12.5, color: AppColors.textMuted),
             ),
@@ -199,7 +199,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                 color: AppColors.amberSoft.withOpacity(0.55),
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: const Row(
+              child:Row(
                 children: [
                   Icon(
                     Icons.shield_outlined,

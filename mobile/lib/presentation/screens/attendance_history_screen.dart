@@ -247,7 +247,7 @@ class _AttendanceHistoryScreenState extends State<AttendanceHistoryScreen> {
         const SizedBox(height: 6),
         Text(
           value,
-          style: const TextStyle(
+          style:TextStyle(
             fontSize: 19,
             fontWeight: FontWeight.w800,
             letterSpacing: -0.4,
@@ -256,7 +256,7 @@ class _AttendanceHistoryScreenState extends State<AttendanceHistoryScreen> {
         ),
         Text(
           label,
-          style: const TextStyle(
+          style:TextStyle(
             fontSize: 10.5,
             fontWeight: FontWeight.w600,
             color: AppColors.textMuted,
@@ -326,7 +326,7 @@ class _AttendanceHistoryScreenState extends State<AttendanceHistoryScreen> {
                         weekday.isEmpty
                             ? 'Absensi'
                             : weekday[0].toUpperCase() + weekday.substring(1),
-                        style: const TextStyle(
+                        style:TextStyle(
                           fontSize: 13.5,
                           fontWeight: FontWeight.w800,
                           color: AppColors.textPrimary,
@@ -342,7 +342,7 @@ class _AttendanceHistoryScreenState extends State<AttendanceHistoryScreen> {
                 const SizedBox(height: 5),
                 Row(
                   children: [
-                    const Icon(
+                   Icon(
                       Icons.login_rounded,
                       size: 13,
                       color: AppColors.green,
@@ -350,14 +350,14 @@ class _AttendanceHistoryScreenState extends State<AttendanceHistoryScreen> {
                     const SizedBox(width: 4),
                     Text(
                       Formatters.time(attendance.checkIn),
-                      style: const TextStyle(
+                      style:TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
                         color: AppColors.textPrimary,
                       ),
                     ),
                     const SizedBox(width: 12),
-                    const Icon(
+                   Icon(
                       Icons.logout_rounded,
                       size: 13,
                       color: AppColors.red,
@@ -365,7 +365,7 @@ class _AttendanceHistoryScreenState extends State<AttendanceHistoryScreen> {
                     const SizedBox(width: 4),
                     Text(
                       Formatters.time(attendance.checkOut),
-                      style: const TextStyle(
+                      style:TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
                         color: AppColors.textPrimary,
@@ -373,7 +373,7 @@ class _AttendanceHistoryScreenState extends State<AttendanceHistoryScreen> {
                     ),
                     if (attendance.isLate) ...[
                       const SizedBox(width: 8),
-                      const StatusPill(
+                     StatusPill(
                         label: 'Terlambat',
                         color: AppColors.amber,
                       ),
@@ -388,7 +388,7 @@ class _AttendanceHistoryScreenState extends State<AttendanceHistoryScreen> {
                           '${attendance.shift?.rangeLabel ?? '-'}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style:TextStyle(
                     fontSize: 11,
                     color: AppColors.textMuted,
                   ),
@@ -396,7 +396,7 @@ class _AttendanceHistoryScreenState extends State<AttendanceHistoryScreen> {
               ],
             ),
           ),
-          const Icon(
+         Icon(
             Icons.chevron_right_rounded,
             color: AppColors.textMuted,
           ),

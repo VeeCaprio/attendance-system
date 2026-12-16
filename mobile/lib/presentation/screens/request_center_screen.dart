@@ -113,14 +113,14 @@ class _RequestCenterScreenState extends State<RequestCenterScreen> {
                   color: AppColors.primary.withOpacity(0.10),
                   borderRadius: BorderRadius.circular(11),
                 ),
-                child: const Icon(
+                child:Icon(
                   Icons.fact_check_outlined,
                   size: 20,
                   color: AppColors.primary,
                 ),
               ),
               const SizedBox(width: 11),
-              const Expanded(
+             Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -145,7 +145,7 @@ class _RequestCenterScreenState extends State<RequestCenterScreen> {
               ),
               Text(
                 '${request.totalRequestCount}',
-                style: const TextStyle(
+                style:TextStyle(
                   fontSize: 21,
                   fontWeight: FontWeight.w800,
                   letterSpacing: -0.5,
@@ -193,7 +193,7 @@ class _RequestCenterScreenState extends State<RequestCenterScreen> {
               ),
               child: Row(
                 children: [
-                  const Icon(
+                 Icon(
                     Icons.hourglass_top_rounded,
                     size: 15,
                     color: AppColors.amber,
@@ -234,7 +234,7 @@ class _RequestCenterScreenState extends State<RequestCenterScreen> {
         const SizedBox(height: 1),
         Text(
           label,
-          style: const TextStyle(
+          style:TextStyle(
             fontSize: 10,
             fontWeight: FontWeight.w600,
             color: AppColors.textMuted,
@@ -497,7 +497,7 @@ class _RequestCenterScreenState extends State<RequestCenterScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                   Text(
                       'Cuti',
                       style: TextStyle(
                         fontSize: 13.5,
@@ -508,7 +508,7 @@ class _RequestCenterScreenState extends State<RequestCenterScreen> {
                     const SizedBox(height: 2),
                     Text(
                       period,
-                      style: const TextStyle(
+                      style:TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
                         color: AppColors.textMuted,
@@ -525,7 +525,7 @@ class _RequestCenterScreenState extends State<RequestCenterScreen> {
             leave.reason,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
+            style:TextStyle(
               fontSize: 11.5,
               height: 1.45,
               color: AppColors.textMuted,
@@ -534,7 +534,7 @@ class _RequestCenterScreenState extends State<RequestCenterScreen> {
           const SizedBox(height: 8),
           Row(
             children: [
-              const Icon(
+             Icon(
                 Icons.schedule_rounded,
                 size: 13,
                 color: AppColors.textMuted,
@@ -545,13 +545,13 @@ class _RequestCenterScreenState extends State<RequestCenterScreen> {
                   leave.status == 'pending'
                       ? 'Diajukan ${Formatters.dateTime(leave.createdAt)}'
                       : 'Diproses ${Formatters.dateTime(leave.updatedAt)}',
-                  style: const TextStyle(
+                  style:TextStyle(
                     fontSize: 10,
                     color: AppColors.textMuted,
                   ),
                 ),
               ),
-              const Icon(
+             Icon(
                 Icons.chevron_right_rounded,
                 size: 19,
                 color: AppColors.textMuted,
@@ -590,7 +590,7 @@ class _RequestCenterScreenState extends State<RequestCenterScreen> {
                   children: [
                     Text(
                       isSick ? 'Sakit' : 'Izin',
-                      style: const TextStyle(
+                      style:TextStyle(
                         fontSize: 13.5,
                         fontWeight: FontWeight.w800,
                         color: AppColors.textPrimary,
@@ -602,7 +602,7 @@ class _RequestCenterScreenState extends State<RequestCenterScreen> {
                         permission.date,
                         pattern: 'EEEE, dd MMM yyyy',
                       ),
-                      style: const TextStyle(
+                      style:TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
                         color: AppColors.textMuted,
@@ -622,7 +622,7 @@ class _RequestCenterScreenState extends State<RequestCenterScreen> {
             permission.reason,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
+            style:TextStyle(
               fontSize: 11.5,
               height: 1.45,
               color: AppColors.textMuted,
@@ -631,7 +631,7 @@ class _RequestCenterScreenState extends State<RequestCenterScreen> {
           const SizedBox(height: 8),
           Row(
             children: [
-              const Icon(
+             Icon(
                 Icons.schedule_rounded,
                 size: 13,
                 color: AppColors.textMuted,
@@ -642,13 +642,13 @@ class _RequestCenterScreenState extends State<RequestCenterScreen> {
                   permission.status == 'pending'
                       ? 'Diajukan ${Formatters.dateTime(permission.createdAt)}'
                       : 'Diproses ${Formatters.dateTime(permission.updatedAt)}',
-                  style: const TextStyle(
+                  style:TextStyle(
                     fontSize: 10,
                     color: AppColors.textMuted,
                   ),
                 ),
               ),
-              const Icon(
+             Icon(
                 Icons.chevron_right_rounded,
                 size: 19,
                 color: AppColors.textMuted,

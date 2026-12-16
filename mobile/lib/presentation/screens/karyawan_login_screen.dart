@@ -71,7 +71,7 @@ class _KaryawanLoginScreenState extends State<KaryawanLoginScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
+           Text(
               'Selamat datang',
               style: TextStyle(
                 fontSize: 22,
@@ -81,7 +81,7 @@ class _KaryawanLoginScreenState extends State<KaryawanLoginScreen> {
               ),
             ),
             const SizedBox(height: 4),
-            const Text(
+           Text(
               'Gunakan akun karyawan yang diberikan admin.',
               style: TextStyle(fontSize: 12.5, color: AppColors.textMuted),
             ),
@@ -172,7 +172,7 @@ class _KaryawanLoginScreenState extends State<KaryawanLoginScreen> {
                 color: AppColors.blueSoft.withOpacity(0.55),
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: const Row(
+              child:Row(
                 children: [
                   Icon(
                     Icons.info_outline_rounded,

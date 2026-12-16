@@ -382,7 +382,7 @@ class _AttendanceDetailScreenState extends State<AttendanceDetailScreen> {
             width: double.infinity,
             height: 220,
             color: const Color(0xFFF1F5F9),
-            child: const Column(
+            child:Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Icon(

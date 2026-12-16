@@ -45,6 +45,8 @@ class _AdminRecapScreenState extends State<AdminRecapScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        backgroundColor: AppColors.background,
+        surfaceTintColor: Colors.transparent,
         title: const Text('Rekap Bulanan'),
         actions: [
           IconButton(
@@ -127,14 +129,14 @@ class _AdminRecapScreenState extends State<AdminRecapScreen> {
             tooltip: 'Bulan sebelumnya',
             onPressed: () => _moveMonth(-1),
             style: IconButton.styleFrom(
-              backgroundColor: const Color(0xFFF1F5F9),
+              backgroundColor: AppColors.chipFill,
             ),
             icon: const Icon(Icons.chevron_left_rounded),
           ),
           Expanded(
             child: Column(
               children: [
-                const Text(
+               Text(
                   'Periode Rekap',
                   style: TextStyle(
                     fontSize: 10,
@@ -145,7 +147,7 @@ class _AdminRecapScreenState extends State<AdminRecapScreen> {
                 const SizedBox(height: 2),
                 Text(
                   label,
-                  style: const TextStyle(
+                  style:TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w800,
                     letterSpacing: -0.3,
@@ -159,7 +161,7 @@ class _AdminRecapScreenState extends State<AdminRecapScreen> {
             tooltip: 'Bulan berikutnya',
             onPressed: isCurrentMonth ? null : () => _moveMonth(1),
             style: IconButton.styleFrom(
-              backgroundColor: const Color(0xFFF1F5F9),
+              backgroundColor: AppColors.chipFill,
             ),
             icon: const Icon(Icons.chevron_right_rounded),
           ),
@@ -239,7 +241,7 @@ class _AdminRecapScreenState extends State<AdminRecapScreen> {
                         employee.name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style:TextStyle(
                           fontSize: 13.5,
                           fontWeight: FontWeight.w800,
                           color: AppColors.textPrimary,
@@ -250,7 +252,7 @@ class _AdminRecapScreenState extends State<AdminRecapScreen> {
                         subtitle.isEmpty ? employee.email : subtitle,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style:TextStyle(
                           fontSize: 10.5,
                           color: AppColors.textMuted,
                         ),
@@ -285,7 +287,7 @@ class _AdminRecapScreenState extends State<AdminRecapScreen> {
                 _metricChip('Telat ${employee.late}', AppColors.amber),
                 _metricChip(
                   'Cuti/Izin ${employee.leave + employee.permission}',
-                  const Color(0xFF7C3AED),
+                  AppColors.accent,
                 ),
                 _metricChip('Alpha ${employee.absent}', AppColors.red),
                 _metricChip(
@@ -298,7 +300,7 @@ class _AdminRecapScreenState extends State<AdminRecapScreen> {
               const SizedBox(height: 8),
               Text(
                 'Total keterlambatan ${employee.lateMinutes} menit',
-                style: const TextStyle(
+                style:TextStyle(
                   fontSize: 10.5,
                   fontWeight: FontWeight.w600,
                   color: AppColors.amber,

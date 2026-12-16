@@ -365,7 +365,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   color: AppColors.primary.withOpacity(0.10),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Icon(
+                child:Icon(
                   Icons.fact_check_outlined,
                   size: 20,
                   color: AppColors.primary,
@@ -376,7 +376,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                   Text(
                       'Status Pengajuan',
                       style: TextStyle(
                         fontSize: 13.5,
@@ -387,7 +387,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     const SizedBox(height: 2),
                     Text(
                       subtitle,
-                      style: const TextStyle(
+                      style:TextStyle(
                         fontSize: 10.5,
                         height: 1.35,
                         color: AppColors.textMuted,
@@ -403,7 +403,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
               else
-                const Icon(
+               Icon(
                   Icons.chevron_right_rounded,
                   color: AppColors.textMuted,
                 ),
@@ -462,7 +462,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           const SizedBox(height: 1),
           Text(
             label,
-            style: const TextStyle(
+            style:TextStyle(
               fontSize: 9.5,
               fontWeight: FontWeight.w600,
               color: AppColors.textMuted,
@@ -516,7 +516,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         children: [
           Row(
             children: [
-              const Text(
+             Text(
                 'Absensi Hari Ini',
                 style: TextStyle(
                   fontSize: 15,
@@ -546,7 +546,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ),
           if (today?.isLate == true) ...[
             const SizedBox(height: 8),
-            const StatusPill(
+           StatusPill(
               label: 'Terlambat',
               color: AppColors.red,
               icon: Icons.warning_amber_rounded,
@@ -602,7 +602,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(
+                 Icon(
                     Icons.verified_rounded,
                     size: 18,
                     color: AppColors.green,
@@ -611,7 +611,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   Flexible(
                     child: Text(
                       'Absensi selesai • keluar ${Formatters.time(today!.checkOut)}',
-                      style: const TextStyle(
+                      style:TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
                         color: AppColors.green,
@@ -657,7 +657,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       ),
       child: Row(
         children: [
-          const Icon(
+         Icon(
             Icons.schedule_rounded,
             size: 16,
             color: AppColors.primary,
@@ -667,7 +667,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             child: Text(
               '${scheduledOnly ? 'Jadwal' : 'Shift'}: ${shift.shortName} • '
               '${shift.displayRange}',
-              style: const TextStyle(
+              style:TextStyle(
                 fontSize: 11.5,
                 fontWeight: FontWeight.w700,
                 color: AppColors.primary,
@@ -689,7 +689,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             const SizedBox(width: 5),
             Text(
               label,
-              style: const TextStyle(
+              style:TextStyle(
                 fontSize: 10.5,
                 fontWeight: FontWeight.w600,
                 color: AppColors.textMuted,
@@ -700,7 +700,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         const SizedBox(height: 4),
         Text(
           value,
-          style: const TextStyle(
+          style:TextStyle(
             fontSize: 17,
             fontWeight: FontWeight.w800,
             letterSpacing: -0.3,
@@ -767,7 +767,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   children: [
                     Text(
                       '${Formatters.time(attendance.checkIn)} - ${Formatters.time(attendance.checkOut)}',
-                      style: const TextStyle(
+                      style:TextStyle(
                         fontSize: 13.5,
                         fontWeight: FontWeight.w800,
                         color: AppColors.textPrimary,
@@ -775,7 +775,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     ),
                     const SizedBox(width: 8),
                     if (attendance.isLate)
-                      const StatusPill(
+                     StatusPill(
                         label: 'Terlambat',
                         color: AppColors.amber,
                       ),
@@ -787,7 +787,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       ? 'Shift -'
                       : 'Shift ${attendance.shiftName} • '
                           '${attendance.shift?.rangeLabel ?? '-'}',
-                  style: const TextStyle(
+                  style:TextStyle(
                     fontSize: 11,
                     color: AppColors.textMuted,
                   ),
@@ -795,7 +795,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ],
             ),
           ),
-          const Icon(
+         Icon(
             Icons.chevron_right_rounded,
             color: AppColors.textMuted,
           ),

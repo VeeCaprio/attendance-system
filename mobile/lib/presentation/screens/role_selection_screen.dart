@@ -95,8 +95,11 @@ class RoleSelectionScreen extends StatelessWidget {
                               'Absensi harian, riwayat, cuti, izin, dan pengumuman.',
                           icon: Icons.badge_rounded,
                           accent: AppColors.accent,
-                          onTap: () => Navigator.of(context)
-                              .pushNamed(AppRoutes.karyawanLogin),
+                          onTap: () {
+                            AppColors.applyLight();
+                            Navigator.of(context)
+                                .pushNamed(AppRoutes.karyawanLogin);
+                          },
                         ),
                         const SizedBox(height: 12),
                         _RoleCard(
@@ -104,9 +107,13 @@ class RoleSelectionScreen extends StatelessWidget {
                           subtitle:
                               'Pantau kehadiran dan kelola operasional absensi.',
                           icon: Icons.admin_panel_settings_rounded,
-                          accent: const Color(0xFF93C5FD),
-                          onTap: () => Navigator.of(context)
-                              .pushNamed(AppRoutes.adminLogin),
+                          accent: const Color(0xFFF43F5E),
+                          onTap: () {
+                            // Panel admin memakai palet Helios (gelap + pink).
+                            AppColors.applyHelios();
+                            Navigator.of(context)
+                                .pushNamed(AppRoutes.adminLogin);
+                          },
                         ),
                         const SizedBox(height: 30),
                         Center(
@@ -183,7 +190,7 @@ class _RoleCard extends StatelessWidget {
                   children: [
                     Text(
                       title,
-                      style: const TextStyle(
+                      style:TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w800,
                         letterSpacing: -0.2,
@@ -193,7 +200,7 @@ class _RoleCard extends StatelessWidget {
                     const SizedBox(height: 3),
                     Text(
                       subtitle,
-                      style: const TextStyle(
+                      style:TextStyle(
                         fontSize: 11.5,
                         height: 1.4,
                         color: AppColors.textMuted,
@@ -202,7 +209,7 @@ class _RoleCard extends StatelessWidget {
                   ],
                 ),
               ),
-              const Icon(
+             Icon(
                 Icons.arrow_forward_rounded,
                 size: 20,
                 color: AppColors.textMuted,
