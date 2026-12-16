@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -17,6 +18,17 @@ import 'package:attendance_mobile/presentation/screens/role_selection_screen.dar
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Kedua aplikasi memakai tema gelap: ikon status bar putih transparan
+  // agar tetap terbaca di atas kanvas gelap.
+  SystemChrome.setSystemUIOverlayStyle(
+    const SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      statusBarIconBrightness: Brightness.light,
+      statusBarBrightness: Brightness.dark,
+      systemNavigationBarColor: Color(0xFF060810),
+      systemNavigationBarIconBrightness: Brightness.light,
+    ),
+  );
   // Muat data locale Indonesia agar DateFormat(..., 'id_ID') tidak
   // melempar LocaleDataException saat layar pertama kali dibuka.
   await initializeDateFormatting('id_ID');
@@ -39,6 +51,13 @@ class AttendanceApp extends StatelessWidget {
         title: AppConfig.appName,
         debugShowCheckedModeBanner: false,
         theme: AppTheme.build(admin: AppConfig.isAdmin),
+        // Paksa kecerahan sistem gelap agar keyboard, panel notifikasi,
+        // dan UI sistem lain mengikuti tema aplikasi.
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context)
+              .copyWith(platformBrightness: Brightness.dark),
+          child: child ?? const SizedBox.shrink(),
+        ),
         locale: const Locale('id'),
         supportedLocales: const [Locale('id'), Locale('en')],
         localizationsDelegates: const [

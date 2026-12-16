@@ -132,7 +132,7 @@ class _RequestCenterScreenState extends State<RequestCenterScreen> {
                         color: AppColors.textPrimary,
                       ),
                     ),
-                    SizedBox(height: 2),
+                    const SizedBox(height: 2),
                     Text(
                       'Cuti, izin, dan sakit dalam satu tempat.',
                       style: TextStyle(

@@ -390,7 +390,7 @@ class _AttendanceDetailScreenState extends State<AttendanceDetailScreen> {
                   size: 36,
                   color: AppColors.textMuted,
                 ),
-                SizedBox(height: 8),
+                const SizedBox(height: 8),
                 Text(
                   'Foto tidak dapat dimuat',
                   style: TextStyle(

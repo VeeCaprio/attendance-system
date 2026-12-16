@@ -474,7 +474,7 @@ class _AdminAttendanceScreenState extends State<AdminAttendanceScreen> {
             size: 34,
             color: AppColors.textMuted,
           ),
-          SizedBox(height: 8),
+          const SizedBox(height: 8),
           Text(
             'Foto tidak tersedia',
             style: TextStyle(fontSize: 12, color: AppColors.textMuted),

@@ -244,7 +244,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                         ),
                         if (summary.pendingTotal == 0)
                          Padding(
-                            padding: EdgeInsets.fromLTRB(4, 8, 4, 0),
+                            padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
                             child: Row(
                               children: [
                                 Icon(
@@ -252,7 +252,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                                   size: 15,
                                   color: AppColors.green,
                                 ),
-                                SizedBox(width: 6),
+                                const SizedBox(width: 6),
                                 Expanded(
                                   child: Text(
                                     'Semua pengajuan sudah diproses.',
@@ -281,7 +281,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                                   Icons.event_busy_rounded,
                                   color: AppColors.textMuted,
                                 ),
-                                SizedBox(width: 10),
+                                const SizedBox(width: 10),
                                 Expanded(
                                   child: Text(
                                     'Belum ada karyawan yang check-in hari ini.',
@@ -457,7 +457,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                         color: AppColors.textPrimary,
                       ),
                     ),
-                    SizedBox(height: 2),
+                    const SizedBox(height: 2),
                     Text(
                       'Persentase karyawan aktif yang sudah check-in.',
                       style: TextStyle(

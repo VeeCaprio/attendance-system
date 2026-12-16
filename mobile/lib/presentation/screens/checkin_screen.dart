@@ -481,7 +481,7 @@ class _CheckInScreenState extends State<CheckInScreen> {
                               color: AppColors.textPrimary,
                             ),
                           ),
-                          SizedBox(height: 2),
+                          const SizedBox(height: 2),
                           Text(
                             'Ambil foto langsung dari kamera. Galeri tidak diizinkan.',
                             style: TextStyle(

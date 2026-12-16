@@ -179,7 +179,7 @@ class _KaryawanLoginScreenState extends State<KaryawanLoginScreen> {
                     size: 16,
                     color: AppColors.primary,
                   ),
-                  SizedBox(width: 8),
+                  const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       'Hubungi admin jika lupa password atau akun tidak aktif.',

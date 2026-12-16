@@ -44,7 +44,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
     if (success) {
       ScaffoldMessenger.of(context).showSnackBar(
        SnackBar(
-          content: Text('Password berhasil diperbarui.'),
+          content: const Text('Password berhasil diperbarui.'),
           backgroundColor: AppColors.green,
         ),
       );

@@ -206,7 +206,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                     size: 16,
                     color: AppColors.amber,
                   ),
-                  SizedBox(width: 8),
+                  const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       'Akses terbatas. Kelola akun dan data melalui panel web admin.',

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:attendance_mobile/core/theme/app_theme.dart';
 
 class CustomButton extends StatelessWidget {
   final String text;
@@ -40,7 +41,7 @@ class CustomButton extends StatelessWidget {
           ),
         ),
         style: ElevatedButton.styleFrom(
-          backgroundColor: backgroundColor ?? Colors.indigo,
+          backgroundColor: backgroundColor ?? AppColors.primary,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),

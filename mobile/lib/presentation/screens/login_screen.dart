@@ -43,7 +43,7 @@ class _LoginScreenState extends State<LoginScreen> {
     } else if (mounted) {
       Fluttertoast.showToast(
         msg: authProvider.error ?? 'Login gagal',
-        backgroundColor: Colors.red,
+        backgroundColor: AppColors.red,
         textColor: Colors.white,
       );
     }
