@@ -27,3 +27,6 @@ src/public/app/
 *.log
 
 
+
+# artefak debug Flutter
+mobile/flutter_01.png
